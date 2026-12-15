@@ -1,47 +1,297 @@
 ---
-import ArrowIcon from '../components/ArrowIcon.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Eyebrow from '../components/Eyebrow.astro';
 import Button from '../components/Button.astro';
-import {broaderSkills} from '../data/skills';
+import { broaderSkills } from '../data/skills';
 ---
-<SiteLayout title="About — Omar Alhalawani" description="Omar Alhalawani, Computer Systems Engineering student at Carleton University in Ottawa. Interested in hardware verification, embedded systems, and useful engineering tools.">
-  <div class="container"><section class="about-intro"><div><Eyebrow>About · Education & background</Eyebrow><h1>Education &<br />Background</h1><p class="lead">I’m Omar, a Computer Systems Engineering student at Carleton University in Ottawa.</p><p>My technical experience includes ASIC verification methodology at Ciena, research instrumentation at Carleton, teaching programming and digital systems, and electronics repair.</p><p>My projects span RTL, FPGA development, QNX, data acquisition, embedded systems, and engineering automation.</p><div class="actions"><Button href="/experience">My experience <ArrowIcon /></Button><Button href="/contact" variant="text">Get in touch <ArrowIcon /></Button></div></div><figure><img src="/images/omar.webp" alt="Portrait of Omar Alhalawani" width="500" height="500" loading="eager" decoding="async"/><figcaption class="art-caption">Ottawa, Canada · Carleton University</figcaption></figure></section>
-    <section class="about-details"><div><Eyebrow>Education & recognition</Eyebrow><h2>Education</h2></div><div class="education"><h3>Bachelor of Engineering in Computer Systems Engineering</h3><p class="education-school">Carleton University · Honours Co-op · 2024–2029 expected</p><dl><div><dt>CGPA</dt><dd>10.80 / 12.00</dd></div><div><dt>Recognition</dt><dd>Ontario Professional Engineers Scholarship<br />Dean’s Honour List</dd></div></dl><p>Alongside coursework and engineering projects, I’ve contributed to BioCARE and research instrumentation work at Carleton.</p></div></section>
-    <section class="about-details interests"><div><Eyebrow>Technical skills</Eyebrow><h2>Skills & Tools</h2></div><div>{broaderSkills.map(skill=><div class="interest-row"><h3>{skill.name}</h3><span>{skill.tech}</span></div>)}</div></section>
-    <section class="about-details"><div><Eyebrow>Professional training</Eyebrow><h2>SystemVerilog</h2></div><div><h3>Doulos Comprehensive SystemVerilog Online</h3><p class="education-school">July 2026</p></div></section>
-    <section class="about-details"><div><Eyebrow>Engineering involvement</Eyebrow><h2>Engineering<br />Teams</h2></div><div>
-      <div class="interest-row"><h3>BioCARE</h3><p>September 2025 – Present. EMG acquisition and a Python/Linux processing interface for early prosthetic-control research.</p></div>
-      <div class="interest-row"><h3>Carleton University Planetary Robotics Team</h3><p>FPGA Subteam Member. Participated in early rover FPGA discussions, interpreting subsystem signals and defining prospective hardware interfaces.</p></div>
-    </div></section>
-    <section class="about-details"><div><Eyebrow>Leadership & community</Eyebrow><h2>Leadership &<br />Community</h2></div><div>
-      <div class="interest-row"><h3>Carleton University Muslim Students Association</h3><p>Vice President Internal · 2026–2027 term. Applicant interviews, coordinator onboarding, recruitment, role assignments, council communications, and volunteer workflow coordination.</p><p>Previously Vice President Administration (2025–2026) and Internal Development Coordinator (2024–2025), supporting websites, Google Workspace, training, meeting documentation, and internal processes.</p></div>
-      <div class="interest-row"><h3>Camp Revive 2026</h3><p>Finance Lead. Managed expense documentation, receipts, and reimbursement coordination.</p></div>
-      <div class="interest-row"><h3>Earlier leadership & community work</h3><p>Secondary-school MSA President (2021–2024), community youth volunteering and tutoring (2020–Present), and camp counselling. Fluent in English and Arabic; intermediate French.</p></div>
-    </div></section><section class="cta-band"><div><Eyebrow>Keep exploring</Eyebrow><h2>Selected Projects</h2></div><Button href="/projects" variant="primary">Explore projects <ArrowIcon /></Button></section>
+
+<SiteLayout
+  title="About — Omar Alhalawani"
+  description="Omar Alhalawani, Computer Systems Engineering student at Carleton University in Ottawa. Interested in hardware verification, embedded systems, and useful engineering tools."
+>
+  <div class="container">
+    <section class="about-intro">
+      <div>
+        <Eyebrow>About · Education & background</Eyebrow>
+        <h1>Education & background</h1>
+        <p class="lead">I’m Omar, a Computer Systems Engineering student at Carleton University in Ottawa.</p>
+        <p>
+          My technical experience includes ASIC verification methodology at Ciena, research instrumentation at
+          Carleton, teaching programming and digital systems, and electronics repair.
+        </p>
+        <p>
+          My projects span RTL, FPGA development, QNX, data acquisition, embedded systems, and engineering
+          automation.
+        </p>
+        <div class="actions">
+          <Button href="/experience">My experience</Button>
+          <Button href="/contact" variant="text">
+            Get in touch
+          </Button>
+        </div>
+      </div>
+      <figure>
+        <img
+          src="/images/omar.webp"
+          alt="Portrait of Omar Alhalawani"
+          width="500"
+          height="500"
+          loading="eager"
+          decoding="async"
+        />
+        <figcaption class="art-caption">Ottawa, Canada · Carleton University</figcaption>
+      </figure>
+    </section>
+    <section class="about-details">
+      <div>
+        <Eyebrow>Education & recognition</Eyebrow>
+        <h2>Education</h2>
+      </div>
+      <div class="education">
+        <h3>Bachelor of Engineering in Computer Systems Engineering</h3>
+        <p class="education-school">Carleton University · Honours Co-op · 2024–2029 expected</p>
+        <dl>
+          <div>
+            <dt>CGPA</dt>
+            <dd>10.80 / 12.00</dd>
+          </div>
+          <div>
+            <dt>Recognition</dt>
+            <dd>
+              Ontario Professional Engineers Scholarship
+              <br />
+              Dean’s Honour List
+            </dd>
+          </div>
+        </dl>
+        <p>
+          Alongside coursework and engineering projects, I’ve contributed to BioCARE and research
+          instrumentation work at Carleton.
+        </p>
+      </div>
+    </section>
+    <section class="about-details interests">
+      <div>
+        <Eyebrow>Technical skills</Eyebrow>
+        <h2>Skills & Tools</h2>
+      </div>
+      <div>
+        {broaderSkills.map((skill) => (
+          <div class="interest-row">
+            <h3>{skill.name}</h3>
+            <span>{skill.tech}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section class="about-details">
+      <div>
+        <Eyebrow>Professional training</Eyebrow>
+        <h2>SystemVerilog</h2>
+      </div>
+      <div>
+        <h3>Doulos Comprehensive SystemVerilog Online</h3>
+        <p class="education-school">July 2026</p>
+      </div>
+    </section>
+    <section class="about-details">
+      <div>
+        <Eyebrow>Engineering involvement</Eyebrow>
+        <h2>
+          Engineering
+          <br />
+          Teams
+        </h2>
+      </div>
+      <div>
+        <div class="interest-row">
+          <h3>BioCARE</h3>
+          <p>
+            September 2025 – Present. EMG acquisition and a Python/Linux processing interface for early
+            prosthetic-control research.
+          </p>
+        </div>
+        <div class="interest-row">
+          <h3>Carleton University Planetary Robotics Team</h3>
+          <p>
+            FPGA Subteam Member. Participated in early rover FPGA discussions, interpreting subsystem signals
+            and defining prospective hardware interfaces.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="about-details">
+      <div>
+        <Eyebrow>Leadership & community</Eyebrow>
+        <h2>
+          Leadership &<br />
+          Community
+        </h2>
+      </div>
+      <div>
+        <div class="interest-row">
+          <h3>Carleton University Muslim Students Association</h3>
+          <p>
+            Vice President Internal · 2026–2027 term. Applicant interviews, coordinator onboarding,
+            recruitment, role assignments, council communications, and volunteer workflow coordination.
+          </p>
+          <p>
+            Previously Vice President Administration (2025–2026) and Internal Development Coordinator
+            (2024–2025), supporting websites, Google Workspace, training, meeting documentation, and internal
+            processes.
+          </p>
+        </div>
+        <div class="interest-row">
+          <h3>Camp Revive 2026</h3>
+          <p>Finance Lead. Managed expense documentation, receipts, and reimbursement coordination.</p>
+        </div>
+        <div class="interest-row">
+          <h3>Earlier leadership & community work</h3>
+          <p>
+            Secondary-school MSA President (2021–2024), community youth volunteering and tutoring
+            (2020–Present), and camp counselling. Fluent in English and Arabic; intermediate French.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="cta-band">
+      <div>
+        <Eyebrow>Keep exploring</Eyebrow>
+        <h2>Selected Projects</h2>
+      </div>
+      <Button href="/projects" variant="primary">
+        Explore projects
+      </Button>
+    </section>
   </div>
 </SiteLayout>
 <style>
-  .about-intro { display:grid; grid-template-columns:1.3fr .8fr; gap:110px; align-items:center; padding-block:90px 110px; }
-  .about-intro h1 { font-size:clamp(44px,5.2vw,80px); margin-bottom:30px; }
-  .about-intro p { max-width:640px; margin-top:22px; font-size:15px; line-height:1.9; }
-  .about-intro .lead { font-size:18px; }
-  .about-intro .actions { margin-top:32px; }
-  .about-intro img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:var(--radius-panel); border:1px solid var(--line); }
-  .about-intro figcaption { margin-top:20px; font-size:12px; text-align:left; }
-  .about-details { display:grid; grid-template-columns:1fr 1.2fr; gap:100px; border-top:1px solid var(--line); padding-block:80px; }
-  .about-details h2 { font-size:clamp(32px,3.4vw,49px); }
-  .education h3 { font-size:27px; margin-bottom:20px; }
-  .education-school { font-size:13px; color:var(--muted); }
-  .education dl { margin-block:30px; display:grid; gap:24px; }
-  .education dt { font:400 9px/1.8 var(--mono); color:var(--amber); margin-bottom:10px; }
-  .education dd { font-size:15px; line-height:1.85; margin:0; }
-  .education>p:last-child { font-size:14px; line-height:1.9; }
-  .interest-row { padding-block:24px; border-top:1px solid var(--line); }
-  .interest-row:first-child { padding-top:0; border:0; }
-  .interest-row h3 { font-size:24px; margin-bottom:16px; }
-  .interest-row p { font-size:13px; margin-bottom:14px; }
-  .interest-row>span { font:400 12px/1.8 var(--body); color:var(--muted); }
-  @media(max-width:1000px) { .about-intro { gap:50px; } .about-details { gap:50px; } }
-  @media(max-width:800px) { .about-intro { grid-template-columns:1fr; gap:40px; padding-block:56px 72px; } .about-intro figure { max-width:420px; } .about-details { grid-template-columns:1fr; gap:40px; padding-block:56px; } }
+  .about-intro {
+    display: grid;
+    grid-template-columns: 1.3fr 0.8fr;
+    gap: clamp(32px, 6vw, 110px);
+    align-items: center;
+    padding-block: clamp(44px, 6vw, 96px);
+  }
+  .about-intro h1 {
+    font-size: clamp(44px, 5.2vw, 80px);
+    margin-bottom: 30px;
+  }
+  .about-intro p {
+    max-width: 640px;
+    margin-top: 22px;
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+  .about-intro .lead {
+    font-size: 18px;
+  }
+  .about-intro .actions {
+    margin-top: 32px;
+  }
+  .about-intro img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4/5;
+    object-fit: cover;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--line);
+  }
+  .about-intro figcaption {
+    margin-top: 20px;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+  .about-details {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr;
+    gap: 6vw;
+    border-top: 1px solid var(--line);
+    padding-block: 80px;
+  }
+  .about-details h2 {
+    font-size: clamp(32px, 3.4vw, 49px);
+  }
+  .education h3 {
+    font-size: 27px;
+    margin-bottom: 20px;
+  }
+  .education-school {
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .education dl {
+    margin-block: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px 46px;
+    border-block: 1px solid var(--line);
+    padding-block: 24px;
+  }
+  .education dt {
+    font: 400 0.875rem/1.8 var(--mono);
+    color: var(--amber);
+    margin-bottom: 10px;
+  }
+  .education dd {
+    font-size: 1rem;
+    line-height: 1.85;
+    margin: 0;
+  }
+  .education > p:last-child {
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+  .interest-row {
+    padding-block: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .interest-row:first-child {
+    padding-top: 0;
+    border: 0;
+  }
+  .interest-row h3 {
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+  .interest-row p {
+    font-size: 1rem;
+    margin-bottom: 14px;
+  }
+  .interest-row > span {
+    font: 400 1rem/1.8 var(--body);
+    color: var(--muted);
+  }
+  @media (max-width: 1000px) {
+    .about-intro {
+      gap: 50px;
+    }
+    .about-details {
+      gap: 50px;
+    }
+  }
+  @media (max-width: 800px) {
+    .about-intro {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-block: 56px 72px;
+    }
+    .about-intro figure {
+      max-width: 420px;
+    }
+    .about-details {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-block: 56px;
+    }
+  }
+  @media (max-width: 800px) {
+    .about-intro img {
+      aspect-ratio: 4/3;
+    }
+    .about-details {
+      gap: 22px;
+    }
+  }
 </style>

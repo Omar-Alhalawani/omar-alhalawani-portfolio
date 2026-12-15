@@ -39,7 +39,7 @@ export const projects:Project[]=[
     architecture:['MyoWare sensor','Microcontroller','Serial stream','Python processing','Visualization'],
     sections:[
       {title:'Overview',text:'The acquisition path starts with a MyoWare EMG sensor and a microcontroller. Samples are transported over a serial connection. Python handles processing and plotting, joining the embedded capture path to a view of the signal.'},
-      {title:'Implementation',text:'Arduino/C++ firmware streams MyoWare readings over serial to a Python/Linux application. Live graphing, logging, smoothing/filtering, and data export support early prosthetic-control research at BioCARE. The animation here uses a synthetic raw signal and a cleaner illustrative trace; it is not a recording or a physiological measurement.'},
+      {title:'Implementation',text:'Arduino/C++ firmware streams MyoWare readings over serial to a Python/Linux application. Live graphing, logging, smoothing/filtering, and data export support early prosthetic-control research at BioCARE. The illustration here uses a synthetic raw signal and a cleaner illustrative trace; it is not a recording or a physiological measurement.'},
       {title:'Evidence scope',text:'The supplied resume supports the sensor-to-Python workflow. The linked public repository currently contains only a minimal README and no acquisition or filtering implementation. Sampling rate, filter order, quantified performance, and clinical interpretation are therefore not claimed.'},
     ],
   },

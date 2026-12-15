@@ -1,17 +1,221 @@
 ---
-import SceneIsland from './SceneIsland';
+const steps = [
+  ['Spec', 'Define expected outputs, timing and boundary conditions before writing the checks.'],
+  ['RTL', 'The design under test samples inputs on clock edges and produces a response.'],
+  [
+    'Testbench',
+    'Drive the inputs, predict the result with a reference model and check the observed outputs.',
+  ],
+  ['Regression', 'Run multiple stimulus sequences and inspect the waveforms for any mismatches.'],
+  ['Results', 'Review the checks and coverage to identify gaps and refine the next test plan.'],
+];
 ---
-<figure class="verification-visual">
-  <div class="verification-art"><SceneIsland scene="verification" client:visible /></div>
-  <div class="verification-stages" aria-label="Verification workflow"><span aria-label="Specification">SPEC</span><span>RTL</span><span>TESTBENCH</span><span>VERIFY</span></div>
-  <figcaption class="art-caption">Conceptual verification workflow; independent of employer designs.</figcaption>
+
+<figure class="verification">
+  <figcaption>Verification workflow</figcaption>
+  <svg
+    viewBox="0 0 480 245"
+    role="img"
+    aria-label="The testbench drives the RTL and a reference model. A scoreboard compares the observed and predicted results."
+  >
+    <defs>
+      <linearGradient id="vf-edge" x2="1" y2="1">
+        <stop stop-color="#acb9c5" />
+        <stop offset=".45" stop-color="#313944" />
+        <stop offset="1" stop-color="#8294a5" />
+      </linearGradient>
+      <linearGradient id="vf-core" x2=".2" y2="1">
+        <stop stop-color="#333e48" />
+        <stop offset="1" stop-color="#111419" />
+      </linearGradient>
+      <pattern id="vf-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r=".75" fill="#495460" />
+      </pattern>
+    </defs>
+    <rect width="480" height="245" fill="url(#vf-grid)" opacity=".75" />
+    <g fill="none" stroke="#768796" stroke-width="1.3">
+      <path d="M123 98H145L166 77H194M123 112H150L169 93H194M123 126H154L171 109H194M286 77H312L333 98H357M286 93H309L328 112H357M286 109H306L323 126H357" />
+      <path d="M141 98V185L156 200H177M303 200H322L339 183V126" stroke="#f9b359" />
+      <path d="M123 112H150L169 93H194M286 93H309L328 112H357" stroke="#ffb44e" stroke-width="2" />
+    </g>
+    {[141, 339].map((cx, i) => (
+      <circle {cx} cy={i ? 126 : 98} r="3" fill="#ffc36b" />
+    ))}
+    <g data-part="1">
+      {[0, 90, 180, 270].map((d) => (
+        <g transform={'rotate(' + d + ' 240 93)'}>
+          {Array.from({ length: 11 }, (_, i) => (
+            <rect x={200 + 7.6 * i} y="40" width="4" height="12" fill="#d3a35e" />
+          ))}
+        </g>
+      ))}
+      <rect x="194" y="47" width="92" height="92" rx="5" fill="url(#vf-edge)" />
+      <rect x="196" y="49" width="88" height="88" rx="4" fill="url(#vf-core)" />
+      <rect x="204" y="57" width="72" height="72" rx="2" fill="#0c1116" stroke="#8d7449" />
+      <circle cx="211" cy="64" r="2" fill="#ffbc58" />
+      <text x="240" y="100" font-size="21" fill="#fff">
+        RTL
+      </text>
+    </g>
+    <g data-part="2">
+      <rect x="13" y="85" width="110" height="54" rx="4" fill="#11171d" stroke="#48525c" />
+      <path d="M23 122H36V99H53V122H74V99H96V122H113" stroke="#ffc267" stroke-width="2" fill="none" />
+      <text x="68" y="70">
+        Stimulus
+      </text>
+    </g>
+    <g data-part="0">
+      <rect x="177" y="170" width="126" height="58" rx="4" fill="#12191f" stroke="#687786" />
+      <text x="240" y="194">
+        Reference
+      </text>
+      <text x="240" y="214">
+        model
+      </text>
+    </g>
+    <g data-part="4">
+      <rect x="357" y="85" width="110" height="54" rx="4" fill="#11171d" stroke="#48525c" />
+      <path d="M367 122H389V99H406V122H427V99H449V122H457" fill="none" stroke="#a3ddf7" stroke-width="2" />
+      <text x="412" y="70">
+        Scoreboard
+      </text>
+    </g>
+    <path
+      data-part="3"
+      class="pass"
+      d="M123 112H150L169 93H194M286 93H309L328 112H357"
+      stroke="#fff"
+      stroke-width="3"
+      fill="none"
+    />
+  </svg>
+  <div class="steps" aria-label="Verification stages">
+    {steps.map(([label], i) => (
+      <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>
+        {label}
+      </button>
+    ))}
+  </div>
+  <div aria-live="polite" class="notes">
+    {steps.map(([label, note], i) => (
+      <p hidden={i !== 0}>
+        <strong>{label}</strong> · {note}
+      </p>
+    ))}
+  </div>
+  <p class="art-caption">Conceptual workflow, independent of employer designs.</p>
 </figure>
+<script>
+  import { onPage } from '../lib/page-lifecycle';
+  onPage((signal) => {
+    const figure = document.querySelector('.verification');
+    if (!figure) return;
+    const buttons = figure.querySelectorAll('button');
+    const select = (i: number) => {
+      buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(n === i)));
+      figure.querySelectorAll<HTMLElement>('.notes p').forEach((note, n) => (note.hidden = n !== i));
+      figure
+        .querySelectorAll('[data-part]')
+        .forEach((part) => part.classList.toggle('selected', part.getAttribute('data-part') === String(i)));
+    };
+    buttons.forEach((b, i) => b.addEventListener('click', () => select(i), { signal }));
+    select(0);
+  });
+</script>
 <style>
-  .verification-visual { display:grid; align-content:center; background:#0a0d0e; border:0; border-block:1px solid var(--edge); border-radius:0; padding:18px; box-shadow:none; }
-  .verification-art { height:480px; margin-inline:-18px; }
-  .verification-stages { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; text-align:center; font:500 13px/1.7 var(--mono); color:var(--muted); max-width:540px; margin-inline:auto; width:100%; }
-  figcaption { margin-top:24px; text-align:center; }
-  @media(max-width:800px) { .verification-art { height:320px; } .verification-stages { font-size:12px; gap:8px; } }
-  @media(max-width:350px) { .verification-art { height:270px; } }
-  @media(max-width:800px){.verification-visual{padding:8px;border-color:transparent;background:transparent;box-shadow:none}.verification-art{height:360px;margin-inline:-8px}.verification-stages{font-size:12px;gap:6px}figcaption{font-size:12px;margin-top:16px}}
+  .verification {
+    padding: clamp(18px, 2vw, 32px);
+    background: linear-gradient(125deg, #161c22, #0c1015 70%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    width: 100%;
+    max-width: 740px;
+    justify-self: center;
+  }
+  figcaption {
+    font: 600 1.35rem var(--heading);
+    letter-spacing: -0.03em;
+  }
+  svg {
+    width: 100%;
+    max-height: 310px;
+    margin: 12px 0;
+  }
+  text {
+    text-anchor: middle;
+    font: 400 16px var(--mono);
+    fill: var(--soft);
+  }
+  [data-part='1'] text {
+    font-size: 22px;
+  }
+  .selected text {
+    fill: var(--amber);
+  }
+  .selected rect:last-of-type {
+    stroke: var(--amber);
+  }
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    justify-content: space-between;
+    border-block: 1px solid var(--line);
+  }
+  button {
+    font: 500 0.875rem var(--body);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 0;
+    color: var(--muted);
+    min-height: 46px;
+  }
+  button:hover {
+    color: white;
+  }
+  button[aria-pressed='true'] {
+    color: var(--amber);
+    border-color: currentColor;
+  }
+  .notes {
+    margin: 17px 0 12px;
+    min-height: 5.1em;
+  }
+  strong {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .art-caption {
+    font-size: 0.8125rem;
+  }
+  .pass {
+    opacity: 0;
+    stroke-dasharray: 10 130;
+  }
+  .pass.selected {
+    animation: verify 1.4s ease-out 2;
+  }
+  @keyframes verify {
+    0% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: -140;
+      opacity: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .steps {
+      justify-content: start;
+      column-gap: 17px;
+    }
+    .notes {
+      min-height: 6.8em;
+    }
+    text {
+      font-size: 18px;
+    }
+  }
 </style>

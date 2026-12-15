@@ -53,7 +53,7 @@ export async function startQAServer(directory='dist') {
     file??=path.join(root,'404.html');
     if(!fs.existsSync(file)){response.writeHead(404);response.end('Not found');return;}
     const bytes=fs.readFileSync(file);
-    const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','X-Robots-Tag':'noindex, nofollow, noarchive'};
+    const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream'};
     if((request.headers['accept-encoding']||'').includes('gzip') && /\.(html|js|css|svg|xml|json)$/.test(file)) {
       headers['Content-Encoding']='gzip';response.writeHead(status,headers);response.end(zlib.gzipSync(bytes));
     } else {response.writeHead(status,headers);response.end(bytes);}
