@@ -20,7 +20,7 @@ for(const file of htmlFiles){
   const title=html.match(/<title>(.*?)<\/title>/s)?.[1];
   assert.ok(title&&!titles.has(title),`${file}: unique title`);titles.add(title);
   assert.match(html,/<meta name="description" content=".{30,}?"/);
-  assert.match(html,/<meta name="robots" content="noindex, nofollow, noarchive"/);
+  if(file!=='404.html')assert.match(html,/<meta name="robots" content="index, follow"/);
   assert.match(html,/<meta property="og:image" content="https:\/\/[^"]+\/og.png"/);
   assert.ok(!html.includes('localhost')&&!html.includes('127.0.0.1')&&!html.includes('omar-alhalawani.github.io'));
   const structured=html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1];
@@ -39,8 +39,8 @@ for(const [name,size] of [['favicon-16x16.png',16],['favicon-32x32.png',32],['ap
 }
 for(const file of htmlFiles){const html=fs.readFileSync(path.join(root,file),'utf8');assert.ok(!/Portfolio V2|omar-portfolio-v2|Master_Resume|Master Resume.*\.pdf/i.test(html));}
 
-assert.match(fs.readFileSync('public/robots.txt','utf8'),/Disallow: \/\s*$/);
-assert.ok(JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers.some(header=>header.key==='X-Robots-Tag'&&header.value.includes('noindex')));
+assert.match(fs.readFileSync('public/robots.txt','utf8'),/Allow: \/\s*$/);
+assert.ok(!JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers.some(header=>header.key==='X-Robots-Tag'&&header.value.includes('noindex')));
 const resume=fs.readFileSync('public/resume/Omar_Alhalawani_ASIC_Resume.pdf');
 const resumeSHA=crypto.createHash('sha256').update(resume).digest('hex');
 assert.equal(resumeSHA,'d08af79e099aee625ded17228042a7df109f1c6a919c3f9dc35acd5722d5a7f6');

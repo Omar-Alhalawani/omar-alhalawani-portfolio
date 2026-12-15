@@ -1,0 +1,171 @@
+---
+import { view } from '../lib/globe-view';
+const globe = view(50);
+---
+
+<figure class="map">
+  <svg
+    viewBox="-250 -250 500 500"
+    role="img"
+    aria-label="A globe with illustrative links from Ottawa to Europe and South America."
+  >
+    <defs>
+      <radialGradient id="water" cx=".35" cy=".25" r=".76">
+        <stop stop-color="#33485b" />
+        <stop offset=".58" stop-color="#12202b" />
+        <stop offset=".95" stop-color="#070c11" />
+        <stop offset="1" stop-color="#273844" />
+      </radialGradient>
+      <linearGradient id="shore">
+        <stop stop-color="#63819a" />
+        <stop offset=".37" stop-color="#e1edec" />
+        <stop offset="1" stop-color="#6b8699" />
+      </linearGradient>
+    </defs>
+    <circle r="214" stroke="#303941" fill="none" stroke-dasharray="1 7" />
+    <circle r="200" stroke="#8fa6b7" fill="url(#water)" />
+    <g fill="none" stroke-linecap="round">
+      <path class="mesh" d={globe.mesh} stroke="#93bbd5" opacity=".21" stroke-width=".7" />
+      <path class="dots" d={globe.dots} stroke="url(#shore)" stroke-width="3.1" />
+      <path class="coasts" d={globe.coasts} stroke="#7e9cb3" stroke-width=".8" />
+      <path class="arcs" d={globe.arcs} stroke="#ffb652" stroke-width="1.6" />
+    </g>
+    {globe.nodes.map((p, i) => (
+      <g class="place" transform={`translate(${p.x} ${p.y})`} opacity={Number(p.visible)}>
+        <circle r={i ? 8 : 16} fill="#ffad333d" />
+        <circle r={i ? 3.5 : 6} fill="#ffc366" stroke="#ffeccd" />
+        {!i && (
+          <text
+            y="-19"
+            text-anchor="middle"
+            fill="#ffce7c"
+            stroke="#11161a"
+            stroke-width="4"
+            paint-order="stroke"
+          >
+            Ottawa
+          </text>
+        )}
+      </g>
+    ))}
+  </svg>
+  <figcaption>Illustrative communication paths</figcaption>
+  <div class="rotate" hidden>
+    <label for="globe-angle">Rotate globe</label>
+    <input type="range" id="globe-angle" min="-130" max="230" step="1" value="50" />
+    <button type="button">Reset</button>
+  </div>
+</figure>
+<script>
+  import { onPage } from '../lib/page-lifecycle';
+  onPage((signal) => {
+    const host = document.querySelector<HTMLElement>('.map');
+    if (!host) return;
+    const observer = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const { view } = await import('../lib/globe-view');
+      if (signal.aborted) return;
+      const input = host.querySelector('input')!,
+        sphere = host.querySelector('svg')!;
+      const redraw = () => {
+        const geo = view(input.valueAsNumber);
+        for (const key of ['mesh', 'dots', 'coasts', 'arcs'] as const)
+          host.querySelector('.' + key)!.setAttribute('d', geo[key]);
+        host.querySelectorAll('.place').forEach((node, i) => {
+          const p = geo.nodes[i];
+          node.setAttribute('transform', `translate(${p.x} ${p.y})`);
+          node.setAttribute('opacity', String(Number(p.visible)));
+        });
+      };
+      let frame = 0,
+        origin: number | undefined,
+        angle = 50;
+      const update = () => {
+        if (!frame)
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            redraw();
+          });
+      };
+      host.querySelector<HTMLElement>('.rotate')!.hidden = false;
+      input.addEventListener('input', update, { signal });
+      host.querySelector('button')!.addEventListener(
+        'click',
+        () => {
+          input.value = '50';
+          update();
+        },
+        { signal }
+      );
+      sphere.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (!e.isPrimary) return;
+          sphere.setPointerCapture(e.pointerId);
+          origin = e.clientX;
+          angle = input.valueAsNumber;
+        },
+        { signal }
+      );
+      sphere.addEventListener(
+        'pointermove',
+        (e) => {
+          if (origin === undefined || !sphere.hasPointerCapture(e.pointerId)) return;
+          input.valueAsNumber =
+            ((((angle + ((e.clientX - origin) * 220) / sphere.clientWidth + 130) % 360) + 360) % 360) - 130;
+          update();
+        },
+        { signal }
+      );
+      sphere.addEventListener('lostpointercapture', () => (origin = undefined), { signal });
+      signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
+    });
+    observer.observe(host);
+    return () => observer.disconnect();
+  });
+</script>
+<style>
+  .map {
+    max-width: 580px;
+    width: 100%;
+    justify-self: center;
+    text-align: center;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+    background: radial-gradient(circle, #182231 30%, transparent 69%);
+  }
+  svg:active {
+    cursor: grabbing;
+  }
+  text {
+    font: 500 17px var(--body);
+  }
+  figcaption {
+    font: 400 0.875rem var(--body);
+    color: var(--muted);
+  }
+  .rotate:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 10px auto 0;
+    font-size: 0.875rem;
+  }
+  input {
+    width: 35%;
+    accent-color: var(--amber);
+    height: 44px;
+  }
+  button {
+    border: none;
+    background: none;
+    color: var(--amber);
+    min-height: 44px;
+  }
+</style>

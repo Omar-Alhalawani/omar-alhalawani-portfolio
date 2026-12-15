@@ -1,108 +1,471 @@
 ---
-import ArrowIcon from '../../components/ArrowIcon.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
 import Button from '../../components/Button.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
-import SceneIsland from '../../components/SceneIsland';
 import FifoSignals from '../../components/FifoSignals.astro';
 import FifoDemo from '../../components/FifoDemo';
 import FpgaDemo from '../../components/FpgaDemo';
-import {projects,featuredProjects,type Project} from '../../data/projects';
-export function getStaticPaths(){return projects.map(project=>({params:{slug:project.id},props:{project}}));}
-interface Props{project:Project}
-const {project}=Astro.props;
-const projectIndex=featuredProjects.findIndex(item=>item.id===project.id);
-const previous=featuredProjects[(projectIndex+featuredProjects.length-1)%featuredProjects.length];
-const next=featuredProjects[(projectIndex+1)%featuredProjects.length];
-const sceneLabel:Record<string,string>={fifo:'Eight illustrative memory cells, with read and write pointers.', 'fpga-arithmetic':'Captured operands, arithmetic, and eight visible output bits.',emg:'Synthetic signal acquisition and conditioning concept.',lumalink:'A light pulse travels between independent transmitter and receiver.',cubex:'An illustrative frame, bed, gantry, and print head.','mini-lysimeter':'A conceptual sensor-to-acquisition signal chain.'};
+import { projects, featuredProjects, type Project } from '../../data/projects';
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const projectIndex = featuredProjects.findIndex((item) => item.id === project.id);
+const previous = featuredProjects[(projectIndex + featuredProjects.length - 1) % featuredProjects.length];
+const next = featuredProjects[(projectIndex + 1) % featuredProjects.length];
+const sceneLabel: Record<string, string> = {
+  fifo: 'Memory, occupancy and read/write pointers',
+  'fpga-arithmetic': 'DIP switches, pushbuttons and eight output LEDs',
+  emg: 'Sensor electrodes and synthetic EMG traces',
+  lumalink: 'Optical transmitter and camera receiver',
+  cubex: 'Proposed single-extruder motion assembly',
+  'mini-lysimeter': 'Conceptual sensor and acquisition module',
+};
 ---
+
 <SiteLayout title={`${project.title} — Omar Alhalawani`} description={project.description} project={project}>
-  <div class="container"><a class="text-link case-back" href="/projects">← All projects</a>
-    <section class="case-hero"><div class="case-heading"><Eyebrow>{project.category}</Eyebrow><h1 data-title-length={project.title.length>48?'very-long':project.title.length>32?'long':'normal'}>{project.title}<span>.</span></h1><p class="lead">{project.description}</p><div class="tech-tags">{project.tags.map(tag=><span class="tech-tag">{tag}</span>)}</div><p class="case-status"><span aria-hidden="true">●</span> {project.status}</p><div class="actions">{project.source&&<Button href={project.source} variant="primary" external>{project.id==='emg'?'View repository':'View source'} <ArrowIcon /></Button>}<Button href="#architecture">View Architecture <ArrowIcon direction="down" /></Button></div></div>
-      <figure class="case-art"><div class="case-canvas"><SceneIsland scene={project.scene} client:load /></div><figcaption class="art-caption">{sceneLabel[project.id]}</figcaption></figure>
+  <div class="container">
+    <a class="text-link case-back" href="/projects">
+      All projects
+    </a>
+    <section class="case-hero">
+      <div class="case-heading">
+        <Eyebrow>{project.category}</Eyebrow>
+        <h1
+          data-title-length={
+            project.title.length > 48 ? 'very-long' : project.title.length > 32 ? 'long' : 'normal'
+          }
+        >
+          {project.title}
+          <span>.</span>
+        </h1>
+        <p class="lead">{project.description}</p>
+        <div class="tech-tags">
+          {project.tags.map((tag) => (
+            <span class="tech-tag">{tag}</span>
+          ))}
+        </div>
+        <p class="case-status">
+          <span aria-hidden="true">●</span> {project.status}
+        </p>
+        <div class="actions">
+          {project.source && (
+            <Button href={project.source} variant="primary" external>
+              {project.id === 'emg' ? 'View repository' : 'View source'}
+            </Button>
+          )}
+          <Button href="#architecture">View Architecture</Button>
+        </div>
+      </div>
+      <figure class="case-art">
+        <div class="case-canvas">
+          <img
+            src={`/studio/${project.scene}.webp`}
+            width="1050"
+            height="840"
+            alt={sceneLabel[project.id]}
+            fetchpriority="high"
+          />
+        </div>
+        <figcaption class="art-caption">Conceptual model · {sceneLabel[project.id]}</figcaption>
+      </figure>
     </section>
-    <div class="case-content"><nav class="case-toc" aria-label="On this page"><a href="#architecture">Architecture</a>{project.sections.map((section,index)=><a href={`#section-${index+1}`}>{section.title}</a>)}{project.id==='fifo'&&<><a href="#simulation-evidence">Simulation evidence</a><a href="#signal-inspection">Signal probe</a></>}{['fifo','fpga-arithmetic'].includes(project.id)&&<a href="#interactive-model">Interactive model</a>}</nav>
-      <article class="case-prose"><section id="architecture"><h2>Architecture</h2><ArchitectureDiagram project={project}/></section>{project.sections.map((section,index)=><section class="case-section" id={`section-${index+1}`}><span class="section-number">0{index+1} // ENGINEERING NOTES</span><h2>{section.title}</h2><p>{section.text}</p>{section.points&&<ul>{section.points.map(point=><li>{point}</li>)}</ul>}</section>)}
-        {project.id==='fifo'&&<section id="simulation-evidence" class="simulation-evidence"><p class="eyebrow">Results // Public-source simulation</p><h2>Directed Testbench Results</h2><p>The unchanged public RTL and queue-scoreboard testbench passed in Icarus Verilog 11.0 with DATA_WIDTH=8 and DEPTH=4. These plots show actual VCD transitions. The source has no physical timing specification; its declared VCD unit is 1 second, so the axis is presented as simulation ticks.</p><figure><img src="/evidence/fifo/sanity.svg" alt="Actual FIFO sanity-test waveform: three words are written in order and read through the registered output." width="1200" height="648" loading="lazy"/><figcaption>Sanity sequence: A1, B2, C3. Output is registered at an accepted read and checked by the scoreboard on the following edge.</figcaption></figure><figure><img src="/evidence/fifo/boundaries.svg" alt="Actual FIFO boundary-test waveform showing occupancy reaching four, full asserting, then occupancy returning to zero and empty asserting." width="1200" height="648" loading="lazy"/><figcaption>Boundary sequence: fill to full, then drain to empty. The public wrap-around test also passed; this is not evidence of exhaustive coverage.</figcaption></figure><div class="evidence-result"><strong>All directed tests + scoreboard passed.</strong><span>Sanity · full/empty · pointer wrap-around</span><div><a href="/evidence/fifo/directed-tests.vcd" download>Download VCD <ArrowIcon direction="down" /></a><a href="/evidence/fifo/simulation.log">Simulation log <ArrowIcon /></a><a href="/evidence/fifo/provenance.json">Source provenance <ArrowIcon /></a></div></div></section>}
-        {project.id==='fifo'&&<FifoSignals/>}
-        {project.id==='fifo'&&<section id="interactive-model"><FifoDemo client:visible /><noscript><p>The interactive model requires JavaScript. The handshake rules and verification approach are documented above.</p></noscript></section>}
-        {project.id==='fpga-arithmetic'&&<section id="interactive-model"><FpgaDemo client:visible /><noscript><p>The interactive model requires JavaScript. The register and arithmetic behavior is documented above.</p></noscript></section>}
-        <div class="case-source">{project.source?<><p class="eyebrow">Primary evidence</p><a class="text-link" href={project.source} target="_blank" rel="noopener noreferrer">Open the public repository <ArrowIcon /></a></>:<><p class="eyebrow">Evidence scope</p><p>This case study uses the supplied resume as its factual source. An implementation repository is not publicly available.</p></>}</div>
+    <div class="case-content">
+      <nav class="case-toc" aria-label="On this page">
+        <a href="#architecture">Architecture</a>
+        {project.sections.map((section, index) => (
+          <a href={`#section-${index + 1}`}>{section.title}</a>
+        ))}
+        {project.id === 'fifo' && (
+          <>
+            <a href="#simulation-evidence">Simulation evidence</a>
+            <a href="#signal-inspection">Signal probe</a>
+          </>
+        )}
+        {['fifo', 'fpga-arithmetic'].includes(project.id) && (
+          <a href="#interactive-model">Interactive model</a>
+        )}
+      </nav>
+      <article class="case-prose">
+        <section id="architecture">
+          <h2>Architecture</h2>
+          <ArchitectureDiagram project={project} />
+        </section>
+        {project.sections.map((section, index) => (
+          <section class="case-section" id={`section-${index + 1}`}>
+            <h2>{section.title}</h2>
+            <p>{section.text}</p>
+            {section.points && (
+              <ul>
+                {section.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+        {project.id === 'fifo' && (
+          <section id="simulation-evidence" class="simulation-evidence">
+            <p class="eyebrow">Results // Public-source simulation</p>
+            <h2>Directed Testbench Results</h2>
+            <p>
+              The unchanged public RTL and queue-scoreboard testbench passed in Icarus Verilog 11.0 with
+              DATA_WIDTH=8 and DEPTH=4. These plots show actual VCD transitions. The source has no physical
+              timing specification; its declared VCD unit is 1 second, so the axis is presented as simulation
+              ticks.
+            </p>
+            <figure>
+              <img
+                src="/evidence/fifo/sanity.svg"
+                alt="Actual FIFO sanity-test waveform: three words are written in order and read through the registered output."
+                width="1200"
+                height="648"
+                loading="lazy"
+              />
+              <figcaption>
+                Sanity sequence: A1, B2, C3. Output is registered at an accepted read and checked by the
+                scoreboard on the following edge.
+              </figcaption>
+            </figure>
+            <figure>
+              <img
+                src="/evidence/fifo/boundaries.svg"
+                alt="Actual FIFO boundary-test waveform showing occupancy reaching four, full asserting, then occupancy returning to zero and empty asserting."
+                width="1200"
+                height="648"
+                loading="lazy"
+              />
+              <figcaption>
+                Boundary sequence: fill to full, then drain to empty. The public wrap-around test also passed;
+                this is not evidence of exhaustive coverage.
+              </figcaption>
+            </figure>
+            <div class="evidence-result">
+              <strong>All directed tests + scoreboard passed.</strong>
+              <span>Sanity · full/empty · pointer wrap-around</span>
+              <div>
+                <a href="/evidence/fifo/directed-tests.vcd" download>
+                  Download VCD
+                </a>
+                <a href="/evidence/fifo/simulation.log">Simulation log</a>
+                <a href="/evidence/fifo/provenance.json">Source provenance</a>
+              </div>
+            </div>
+          </section>
+        )}
+        {project.id === 'fifo' && <FifoSignals />}
+        {project.id === 'fifo' && (
+          <section id="interactive-model">
+            <FifoDemo client:visible />
+            <noscript>
+              <p>
+                The interactive model requires JavaScript. The handshake rules and verification approach are
+                documented above.
+              </p>
+            </noscript>
+          </section>
+        )}
+        {project.id === 'fpga-arithmetic' && (
+          <section id="interactive-model">
+            <FpgaDemo client:visible />
+            <noscript>
+              <p>
+                The interactive model requires JavaScript. The register and arithmetic behavior is documented
+                above.
+              </p>
+            </noscript>
+          </section>
+        )}
+        <div class="case-source">
+          {project.source ? (
+            <>
+              <p class="eyebrow">Primary evidence</p>
+              <a class="text-link" href={project.source} target="_blank" rel="noopener noreferrer">
+                Open the public repository
+              </a>
+            </>
+          ) : (
+            <>
+              <p class="eyebrow">Evidence scope</p>
+              <p>
+                This case study uses the supplied resume as its factual source. An implementation repository
+                is not publicly available.
+              </p>
+            </>
+          )}
+        </div>
       </article>
     </div>
-    <nav class="project-pagination" aria-label="Other project case studies"><a href={`/projects/${previous.id}`}><span>← Previous project</span><strong>{previous.shortTitle}</strong></a><a class="all-projects" href="/projects">All projects</a><a href={`/projects/${next.id}`}><span>Next project →</span><strong>{next.shortTitle}</strong></a></nav>
+    <nav class="project-pagination" aria-label="Other project case studies">
+      <a href={`/projects/${previous.id}`}>
+        <span>Previous project</span>
+        <strong>{previous.shortTitle}</strong>
+      </a>
+      <a class="all-projects" href="/projects">
+        All projects
+      </a>
+      <a href={`/projects/${next.id}`}>
+        <span>Next project</span>
+        <strong>{next.shortTitle}</strong>
+      </a>
+    </nav>
   </div>
 </SiteLayout>
 <script>
- import {onPage} from '../../lib/page-lifecycle';
- onPage(()=>{
- const nav=document.querySelector<HTMLElement>('.case-toc');
- if(nav){const links=[...nav.querySelectorAll<HTMLAnchorElement>('a')];const sections=links.map(a=>document.getElementById(a.hash.slice(1))).filter((s):s is HTMLElement=>Boolean(s));const update=(id:string)=>links.forEach(a=>{if(a.hash===`#${id}`){a.setAttribute('aria-current','location');if(innerWidth<=800&&nav.getBoundingClientRect().top<=80)nav.scrollTo({left:a.offsetLeft-nav.clientWidth/2+a.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}else a.removeAttribute('aria-current');});if(sections[0])update(sections[0].id);const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);if(visible[0])update(visible[0].target.id);},{rootMargin:'-120px 0px -55% 0px'});sections.forEach(section=>observer.observe(section));return()=>observer.disconnect();}
- });
+  import { onPage } from '../../lib/page-lifecycle';
+  onPage(() => {
+    const nav = document.querySelector<HTMLElement>('.case-toc');
+    if (nav) {
+      const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
+      const sections = links
+        .map((a) => document.getElementById(a.hash.slice(1)))
+        .filter((s): s is HTMLElement => Boolean(s));
+      const update = (id: string) =>
+        links.forEach((a) => {
+          if (a.hash === `#${id}`) {
+            a.setAttribute('aria-current', 'location');
+            if (innerWidth <= 800 && nav.getBoundingClientRect().top <= 80)
+              nav.scrollTo({
+                left: a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2,
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+              });
+          } else a.removeAttribute('aria-current');
+        });
+      if (sections[0]) update(sections[0].id);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible[0]) update(visible[0].target.id);
+        },
+        { rootMargin: '-120px 0px -55% 0px' }
+      );
+      sections.forEach((section) => observer.observe(section));
+      return () => observer.disconnect();
+    }
+  });
 </script>
 <style>
-  .case-toc>a[aria-current="location"]{color:var(--amber);border-bottom-color:var(--amber)}
-  .case-prose>section{scroll-margin-top:180px}
-  .project-pagination{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;padding-block:35px 65px;border-top:1px solid var(--line)}
-  .project-pagination>a{display:flex;flex-direction:column;gap:8px;min-height:44px;padding:14px 0;font:400 11px/1.6 var(--mono)}
-  .project-pagination>a:last-child{text-align:right}
-  .project-pagination strong{font:500 21px/1.5 var(--heading)}
-  .project-pagination .all-projects{color:var(--amber)}
-
-  .case-back { margin-top:32px; font-size:11px; }
-  .case-hero { display:grid; grid-template-columns:.92fr 1.2fr; gap:32px; padding-block:40px 64px; align-items:center; }
-  .case-heading h1 { font-size:clamp(44px,5.3vw,80px); max-width:650px; margin-bottom:28px; }
-  .case-heading h1[data-title-length="long"] { font-size:clamp(36px,3.7vw,56px); line-height:1.08; text-wrap:balance; }
-  .case-heading h1[data-title-length="very-long"] { font-size:clamp(34px,3.4vw,51px); line-height:1.1; text-wrap:balance; }
-  .case-heading h1>span { color:var(--amber); }
-  .case-heading>.lead { font-size:17px; max-width:52ch; margin-bottom:28px; }
-  .case-status { font:400 10px/1.8 var(--mono); color:var(--muted); margin-block:24px; }
-  .case-status>span { color:var(--amber); margin-right:7px; }
-  .case-canvas { height:520px; background:radial-gradient(ellipse at 55% 55%,#6b401b20,transparent 68%); }
-  .case-art figcaption { text-align:center; max-width:420px; margin:auto; font-size:12px; letter-spacing:0; }
-  .case-content { display:block; padding-block:0 80px; border-top:1px solid var(--line); }
-  .case-toc { display:flex; flex-wrap:wrap; gap:0 28px; position:sticky; top:var(--header); z-index:5; background:#080c0ef5; border-bottom:1px solid var(--edge); padding:12px 20px; margin-bottom:50px; }
-  .case-prose { max-width:1080px; margin-inline:auto; }
-  .case-toc>.eyebrow { font-size:9px; margin-bottom:18px; }
-  .case-toc>a { display:flex; align-items:center; min-height:44px; padding-block:12px; font-size:11px; color:var(--soft); line-height:1.65; border-bottom:1px solid transparent; }
-  .case-toc>a:hover { color:var(--amber); }
-  .case-prose h2 { font-size:clamp(29px,3vw,44px); margin-bottom:26px; }
-  .case-prose p,.case-prose li { font-size:15px; line-height:1.9; max-width:72ch; }
-  .case-section { margin-top:48px; padding:40px 0 8px; border-top:1px solid var(--edge); }
-  .section-number { display:block; font:400 9px/1.8 var(--mono); color:var(--muted); margin-bottom:18px; }
-  .case-section ul { margin-top:24px; }
-  .simulation-evidence figure { overflow-x:auto; }
-  .simulation-evidence figure img { min-width:720px; max-width:none; width:100%; }
-  .simulation-evidence { margin-block:54px; border:1px solid var(--edge); border-radius:var(--radius-panel); background:#0b1013; padding:32px; }
-  .simulation-evidence figure { margin-top:26px; }
-  .simulation-evidence img { display:block; width:100%; height:auto; border:1px solid var(--line); }
-  .simulation-evidence figcaption { font:400 12px/1.8 var(--body); max-width:72ch; color:var(--muted); margin-top:12px; }
-  .evidence-result { margin-top:28px; padding:24px; border-left:2px solid #92704580; background:#211a1130; }
-  .evidence-result strong { color:var(--amber); font:500 16px/1.8 var(--heading); display:block; }
-  .evidence-result>span { font:400 11px/1.8 var(--mono); color:var(--muted); }
-  .evidence-result>div { display:flex; flex-wrap:wrap; gap:12px 24px; margin-top:14px; }
-  .evidence-result a { color:var(--amber); font-size:12px; min-height:44px; display:inline-flex; align-items:center; }
-  .case-source { margin-top:48px; padding-top:30px; border-top:1px solid var(--line); }
-  .case-source>.eyebrow { font-size:10px; margin-bottom:12px; }
-  .related-projects { padding-block:60px 90px; border-top:1px solid var(--line); }
-  .related-projects>div { display:grid; grid-template-columns:1fr 1fr; gap:50px; }
-  .related-projects a { padding-block:24px; }
-  .related-projects a>span { display:block; font:400 9px/1.8 var(--mono); color:var(--muted); margin-bottom:18px; }
-  .related-projects h3 { font-size:28px; }
-  .related-projects h3>span { color:var(--amber); margin-left:14px; }
-  .related-projects a:hover h3 { color:var(--amber); }
-  @media(max-width:1050px) { .case-hero { gap:30px; } .case-toc { gap:0 20px; } }
-  @media(max-width:800px) { .case-hero { grid-template-columns:1fr; padding-top:30px; gap:20px; padding-bottom:50px; } .case-heading>.lead { max-width:670px; } .case-canvas { height:340px; } .case-content { display:block; padding-top:32px; } .case-toc { position:sticky; top:var(--header); margin-bottom:40px; display:flex; flex-wrap:nowrap; overflow-x:auto; gap:0 20px; } .case-toc>.eyebrow { width:100%; margin-bottom:6px; } .case-toc>a { max-width:250px; flex-shrink:0; white-space:nowrap; } }
-  @media(max-width:600px) { .case-canvas { height:290px; } .case-art figcaption { font-size:12px; } .case-heading h1 { font-size:45px; } .case-heading h1[data-title-length="long"],.case-heading h1[data-title-length="very-long"] { font-size:clamp(32px,8.4vw,42px); } .case-heading>.lead { font-size:15px; } .case-section { margin-top:32px; padding:28px 0 8px; } .simulation-evidence { padding:20px; }.evidence-result { padding:18px; }.case-prose p,.case-prose li { font-size:13px; } .related-projects>div { grid-template-columns:1fr; gap:0; } .related-projects h3 { font-size:25px; } .case-toc>a { padding-block:8px; min-height:44px; font-size:10px; } }
- @media(max-width:800px){
-  .case-back{margin-top:16px;font-size:13px}.case-hero{padding-block:20px 32px;gap:12px}
-  .case-heading .eyebrow{margin-bottom:14px}.case-heading h1{font-size:36px;margin-bottom:16px}
-  .case-heading h1[data-title-length="long"],.case-heading h1[data-title-length="very-long"]{font-size:clamp(29px,8vw,35px);line-height:1.12}
-  .case-heading>.lead{font-size:14px;line-height:1.7;margin-bottom:16px}.case-status{font-size:11px;margin-block:14px}
-  .case-canvas{height:300px}.case-art figcaption{font-size:12px}.case-toc{padding:6px 0;gap:20px;margin-bottom:32px;scrollbar-width:thin}
-  .case-toc>a{font-size:12px;min-height:44px;padding:10px 0}.case-prose>section{scroll-margin-top:calc(var(--header) + 76px)}
-  .case-content{padding-top:0}.case-prose p,.case-prose li{font-size:14px;line-height:1.8}
-  .project-pagination{gap:12px}.project-pagination strong{font-size:17px}.project-pagination>a{font-size:11px}
- }
+  .case-back {
+    margin-top: 22px;
+  }
+  .case-hero {
+    display: grid;
+    grid-template-columns: 0.99fr 1.06fr;
+    align-items: center;
+    gap: 3vw;
+    padding: 24px 0 clamp(44px, 5vw, 84px);
+  }
+  h1 {
+    font-size: clamp(2.25rem, 4.8vw, 5rem);
+    margin: 0 0 22px;
+  }
+  h1:not([data-title-length='normal']) {
+    font-size: clamp(2.125rem, 3.65vw, 3.85rem);
+  }
+  h1 span,
+  .case-status span,
+  .case-toc a:is(:hover, [aria-current]),
+  .evidence-result strong,
+  .evidence-result a,
+  .all-projects {
+    color: var(--amber);
+  }
+  .case-heading .lead {
+    margin-bottom: 24px;
+  }
+  .case-status {
+    margin: 22px 0;
+    font-size: 0.875rem;
+  }
+  .case-status span {
+    margin-right: 7px;
+  }
+  .case-canvas {
+    background: radial-gradient(ellipse, #1d2730, transparent 70%);
+  }
+  .case-canvas img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .case-art figcaption {
+    text-align: center;
+    font-size: 0.8125rem;
+  }
+  .case-content {
+    padding-block: 0 70px;
+    border-top: 1px solid var(--line);
+  }
+  .case-toc {
+    display: flex;
+    align-items: center;
+    gap: 0 24px;
+    position: sticky;
+    top: var(--header);
+    z-index: 5;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 4px;
+    margin-bottom: 42px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .case-toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.875rem;
+    color: var(--soft);
+    white-space: nowrap;
+  }
+  .case-prose {
+    max-width: 1080px;
+    margin: auto;
+  }
+  .case-prose > section {
+    scroll-margin-top: 76px;
+  }
+  .case-prose h2 {
+    font-size: clamp(1.7rem, 2.75vw, 2.4rem);
+    margin-bottom: 24px;
+  }
+  .case-prose p,
+  .case-prose li {
+    max-width: 72ch;
+    line-height: 1.8;
+  }
+  .case-section {
+    border-top: 1px solid var(--line);
+    padding-block: 42px;
+    display: grid;
+    grid-template-columns: minmax(190px, 1fr) 2fr;
+    gap: 20px 5%;
+  }
+  .case-section h2 {
+    font-size: clamp(1.4rem, 2.2vw, 1.95rem);
+  }
+  .case-section ul {
+    grid-column: 2;
+    margin: 0;
+  }
+  .simulation-evidence {
+    margin: 36px auto;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-panel);
+    background: var(--bg-raised);
+    padding: clamp(16px, 3vw, 38px);
+  }
+  .simulation-evidence figure {
+    margin-top: 28px;
+    overflow: auto;
+  }
+  .simulation-evidence img {
+    display: block;
+    min-width: 720px;
+    max-width: none;
+    width: 100%;
+    height: auto;
+  }
+  .simulation-evidence figcaption {
+    margin-top: 14px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .evidence-result {
+    margin-top: 24px;
+    border-left: 2px solid var(--amber);
+    padding-left: 20px;
+  }
+  .evidence-result strong {
+    display: block;
+  }
+  .evidence-result div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 10px;
+  }
+  .evidence-result a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .case-source {
+    border-top: 1px solid var(--line);
+    padding-top: 32px;
+  }
+  .project-pagination {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 0;
+    border-top: 1px solid var(--line);
+  }
+  .project-pagination a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+  .project-pagination a:hover {
+    color: var(--amber);
+  }
+  .project-pagination a:last-child {
+    text-align: right;
+  }
+  .project-pagination strong {
+    font: 600 1.2rem var(--heading);
+  }
+  @media (max-width: 850px) {
+    .case-hero,
+    .case-section {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .case-hero {
+      padding-top: 12px;
+    }
+    .case-art {
+      max-width: 500px;
+      margin: auto;
+    }
+    .case-section {
+      padding: 30px 0;
+    }
+    .case-section h2 {
+      margin-bottom: 0;
+    }
+    .case-section ul {
+      grid-column: 1;
+    }
+    .case-toc {
+      margin-bottom: 32px;
+    }
+    .case-back {
+      margin-top: 12px;
+    }
+  }
+  @media (max-width: 500px) {
+    .project-pagination strong {
+      font-size: 0.94rem;
+    }
+    .project-pagination a {
+      font-size: 0.8rem;
+    }
+    .project-pagination .all-projects {
+      display: none;
+    }
+    .project-pagination {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
 </style>

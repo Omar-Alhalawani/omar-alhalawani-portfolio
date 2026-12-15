@@ -1,0 +1,228 @@
+---
+const layers = ['board', 'carrier', 'die'];
+---
+
+<figure class="package">
+  <div
+    class="model"
+    role="img"
+    aria-label="A conceptual chip assembly with a silicon die on a package substrate and a printed circuit board."
+  >
+    {layers.map((name) => (
+      <picture>
+        <source media="(max-width: 900px)" srcset={'/studio/' + name + '-sm.webp'} />
+        <img
+          class={name}
+          width="1220"
+          height="976"
+          src={'/studio/' + name + '.webp'}
+          srcset={'/studio/' + name + '-sm.webp 680w, /studio/' + name + '.webp 1220w'}
+          sizes="(max-width: 700px) 95vw, (min-width: 1500px) 740px, 49vw"
+          alt=""
+          fetchpriority="high"
+        />
+      </picture>
+    ))}
+    <svg class="callouts" aria-hidden="true" viewBox="0 0 720 580" fill="none">
+      <g stroke="#d0d7de" stroke-opacity=".6">
+        <path d="M463 88 516 35H668" />
+        <path d="M172 244 127 199H12" />
+        <path d="M551 459 600 508H708" />
+      </g>
+      {[
+        [463, 88],
+        [172, 244],
+        [551, 459],
+      ].map(([cx, cy]) => (
+        <g>
+          <circle {cx} {cy} r="7" stroke="#ffbc5f" fill="#0b1015" />
+          <circle {cx} {cy} r="3" fill="#ffbc5f" />
+        </g>
+      ))}
+    </svg>
+    <div class="labels" aria-hidden="true">
+      <span>Silicon die</span>
+      <span>Substrate</span>
+      <span>PCB</span>
+    </div>
+  </div>
+  <figcaption>
+    <button type="button" aria-pressed="true" hidden>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" />
+      </svg>
+      Exploded view
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+  </figcaption>
+</figure>
+<script>
+  import { onPage } from '../lib/page-lifecycle';
+  onPage((signal) => {
+    const toggle = document.querySelector<HTMLButtonElement>('.package button');
+    if (!toggle) return;
+    toggle.hidden = false;
+    toggle.addEventListener(
+      'click',
+      () => {
+        toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true'));
+      },
+      { signal }
+    );
+  });
+</script>
+<style>
+  .package {
+    position: relative;
+    isolation: isolate;
+  }
+  .package::before,
+  .package::after {
+    content: '';
+    position: absolute;
+    inset: -24% -25%;
+    z-index: -1;
+  }
+  .package::before {
+    background:
+      radial-gradient(ellipse at 56% 44%, #3040546b, transparent 61%),
+      radial-gradient(ellipse at 48% 65%, #b96b242b, transparent 48%);
+  }
+  .package::after {
+    background-image:
+      linear-gradient(#bcd5ff0e 1px, transparent 1px), linear-gradient(90deg, #bcd5ff0e 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse, #000 12%, transparent 70%);
+  }
+  .model {
+    position: relative;
+    aspect-ratio: 5/4;
+    isolation: isolate;
+  }
+  .model img,
+  .callouts,
+  .labels {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition:
+      transform 0.52s cubic-bezier(0.23, 0.76, 0.2, 1),
+      opacity 0.2s ease;
+  }
+  .model img {
+    filter: drop-shadow(0 11px 9px #02030580);
+  }
+  .board {
+    transform: translateY(19%);
+  }
+  .carrier {
+    transform: translateY(-4%);
+  }
+  .die {
+    transform: translateY(-25%);
+  }
+  .labels {
+    font: 400 clamp(0.75rem, 1vw, 0.875rem) var(--mono);
+    color: #e0e4ea;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .labels span {
+    position: absolute;
+  }
+  .labels span:first-child {
+    bottom: 95.5%;
+    right: 7.2%;
+  }
+  .labels span:nth-child(2) {
+    bottom: 67%;
+    left: 1.7%;
+  }
+  .labels span:last-child {
+    bottom: 14%;
+    right: 2%;
+  }
+  .package:has([aria-pressed='false']) .board {
+    transform: translateY(7%);
+  }
+  .package:has([aria-pressed='false']) .carrier {
+    transform: translateY(1%);
+  }
+  .package:has([aria-pressed='false']) .die {
+    transform: translateY(-3%);
+  }
+  .package:has([aria-pressed='false']) :is(.callouts, .labels) {
+    opacity: 0;
+  }
+  figcaption {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 44px;
+    margin-top: 4px;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    color: var(--soft);
+    min-height: 44px;
+    background: none;
+    border: none;
+    padding: 0 12px;
+  }
+  button[hidden] {
+    display: none;
+  }
+  button:hover {
+    color: white;
+  }
+  button svg {
+    color: var(--amber);
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    border-radius: 10px;
+    background: #444950;
+    width: 30px;
+    height: 17px;
+    padding: 3px;
+    transition: background 0.2s;
+  }
+  .switch::before {
+    content: '';
+    height: 11px;
+    width: 11px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.2s;
+  }
+  [aria-pressed='true'] .switch {
+    background: var(--amber);
+  }
+  [aria-pressed='true'] .switch::before {
+    transform: translateX(13px);
+    background: #121418;
+  }
+  @media (max-width: 460px) {
+    .labels span:first-child {
+      right: 1.7%;
+    }
+    .labels {
+      font-size: 0.75rem;
+      letter-spacing: 0;
+    }
+  }
+</style>

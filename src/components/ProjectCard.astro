@@ -1,24 +1,92 @@
 ---
-import ArrowIcon from './ArrowIcon.astro';
-import type {Project} from '../data/projects';
-interface Props { project:Project; index?:number; }
-const {project,index=0}=Astro.props;
+import type { Project } from '../data/projects';
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
 ---
-<a class="project-card" href={`/projects/${project.id}`} data-project={project.id}>
-  <span class="project-index">{String(index+1).padStart(2,'0')}</span>
-  <div><p class="project-category">{project.category}</p><h3>{project.title}</h3><p class="project-description">{project.description}</p><div class="project-technologies">{project.tags.slice(0,3).join(' / ')}</div></div>
-  <span class="project-open" aria-hidden="true"><ArrowIcon /></span>
+
+<a
+  class="project-card"
+  href={`/projects/${project.id}`}
+  data-project={project.id}
+  data-astro-prefetch="hover"
+>
+  <div class="project-visual">
+    <picture>
+      <source media="(max-width: 1050px)" srcset={`/studio/${project.scene}-card.webp`} />
+      <img
+        src={`/studio/${project.scene}-card.webp`}
+        srcset={`/studio/${project.scene}-card.webp 520w, /studio/${project.scene}.webp 1050w`}
+        sizes="(max-width:660px) 88vw, (max-width:1050px) 43vw, 28vw"
+        width="1050"
+        height="840"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  </div>
+  <p class="project-category">{project.category}</p>
+  <h3>{project.title}</h3>
+  <p class="project-description">{project.description}</p>
+  <div class="project-technologies">{project.tags.slice(0, 3).join(' · ')}</div>
 </a>
 <style>
-  .project-card { display:grid; grid-template-columns:25px 1fr 22px; gap:18px; padding:30px 6px 30px 0; border-top:1px solid var(--line); transition:border-color var(--motion-micro) var(--ease-out); }
-  .project-index { font:400 10px/1.8 var(--mono); color:var(--muted); padding-top:3px; }
-  .project-category { font:500 12px/1.7 var(--body); color:var(--muted); margin-bottom:12px; }
-  .project-card h3 { font-size:clamp(21px,1.7vw,26px); letter-spacing:-.02em; margin-bottom:14px; }
-  .project-description { font-size:14px; line-height:1.75; max-width:440px; }
-  .project-technologies { font:400 11px/1.7 var(--mono); color:var(--muted); margin-top:18px; }
-  .project-open { padding-top:22px; color:var(--muted); transition:color var(--motion-micro) var(--ease-out),transform var(--motion-micro) var(--ease-out); }
-  .project-card:hover,.project-card[data-active],.project-card:focus-visible { border-color:var(--amber); }
-  .project-card:hover h3,.project-card[data-active] h3 { color:var(--amber); }
-  .project-card:hover .project-open { color:var(--amber); transform:translate(2px,-2px); }
-  @media(max-width:600px) { .project-card { gap:12px; padding-block:26px; grid-template-columns:18px 1fr 20px; } .project-card h3 { font-size:25px; } }
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    align-items: start;
+  }
+  .project-visual {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1.5;
+    background: radial-gradient(ellipse at 60% 35%, #202830 0, #101419 73%);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-panel);
+    transition: border-color 0.2s;
+    overflow: hidden;
+  }
+  picture {
+    width: 100%;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.5;
+  }
+  img {
+    width: 83.333%;
+    height: auto;
+    display: block;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .project-category {
+    font: 400 0.75rem/1.5 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--amber);
+    margin: 22px 0 10px;
+  }
+  h3 {
+    font-size: clamp(1.4rem, 1.9vw, 1.8rem);
+    transition: color 0.2s;
+  }
+  .project-description {
+    margin: 14px 0 20px;
+  }
+  .project-technologies {
+    margin-top: auto;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .project-card:is(:hover, :focus-visible) .project-visual {
+    border-color: #bc8f52;
+  }
+  .project-card:is(:hover, :focus-visible) img {
+    transform: scale(1.055);
+  }
+  .project-card:is(:hover, :focus-visible) h3 {
+    color: var(--amber);
+  }
 </style>
