@@ -30,7 +30,7 @@ import Button from '../components/Button.astro';
 <style>
   .lost-signal {
     min-height: calc(100svh - var(--header) - 230px);
-    padding-block: 100px;
+    padding-block: clamp(40px, 5vw, 76px);
   }
   .lost-signal h1 {
     margin-bottom: 28px;
@@ -42,14 +42,14 @@ import Button from '../components/Button.astro';
   .broken-trace {
     display: block;
     width: 640px;
-    margin-block: 44px;
+    margin-block: clamp(24px, 3vw, 40px);
   }
   .lost-signal .actions {
     margin-top: 28px;
   }
   @media (max-width: 600px) {
     .lost-signal {
-      padding-block: 64px;
+      padding-block: 36px;
     }
     .lost-signal h1 {
       font-size: 45px;
