@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {launchQABrowser,startQAServer} from './qa-runtime.mjs';
 
 const viewports=[[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1440],[320,568],[375,812],[390,844],[430,932],[768,1024],[3440,1440],[844,390]];
-const routes=['/','/experience','/projects','/projects/fifo','/projects/fpga-arithmetic','/projects/emg','/projects/lumalink','/projects/cubex','/projects/mini-lysimeter','/about','/resume','/contact','/missing-signal'];
+const routes=['/','/experience','/projects','/projects/fifo','/projects/fpga-arithmetic','/projects/emg','/projects/lumalink','/projects/cubex','/projects/mini-lysimeter','/projects/robotic-car','/projects/bcd-decoder','/projects/simon-says','/about','/resume','/contact','/missing-signal'];
 const artifactDirectory=process.env.QA_OUTPUT||'qa-artifacts';fs.mkdirSync(artifactDirectory,{recursive:true});
 const local=process.env.QA_BASE_URL?null:await startQAServer();
 const base=process.env.QA_BASE_URL||local.url;
@@ -82,7 +82,7 @@ try{
   await page.waitForURL('**/projects/emg');
   await page.locator('.case-back').click();
   await page.waitForURL('**/projects');
-  assert.equal(await page.locator('[data-project]').count(),6);
+  assert.equal(await page.locator('[data-project]').count(),9);
   result.checks.push('Keyboard skip link, package toggle, scroll, resize, workflow selector and project navigation');
   await page.goto(base+'/projects/fifo',{waitUntil:'networkidle'});await page.locator('#signal-inspection').scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector('[data-waveform] canvas').width>300);

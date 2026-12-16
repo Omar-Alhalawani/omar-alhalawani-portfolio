@@ -32,7 +32,7 @@ for(const file of htmlFiles){
   }
   if(/^(about|resume|contact)\//.test(file))assert.ok(!html.includes('SceneIsland'),`${file}: content page excludes graphics island`);
 }
-assert.equal(htmlFiles.length,13);
+assert.equal(htmlFiles.length,16);
 assert.deepEqual(files.filter(file=>file.endsWith('.pdf')),['resume/Omar_Alhalawani_ASIC_Resume.pdf']);
 for(const [name,size] of [['favicon-16x16.png',16],['favicon-32x32.png',32],['apple-touch-icon.png',180]]){
   const icon=fs.readFileSync(`public/${name}`);assert.equal(icon.readUInt32BE(16),size);assert.equal(icon.readUInt32BE(20),size);
@@ -48,8 +48,8 @@ const resumeSHA=crypto.createHash('sha256').update(resume).digest('hex');
 assert.equal(resumeSHA,'d08af79e099aee625ded17228042a7df109f1c6a919c3f9dc35acd5722d5a7f6');
 const og=fs.readFileSync('public/og.png');
 assert.equal(og.readUInt32BE(16),1200);assert.equal(og.readUInt32BE(20),630);
-const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,12);
+const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');assert.equal((sitemap.match(/<url>/g)||[]).length,15);
 const chunks=files.filter(file=>file.endsWith('.js')).map(file=>{const bytes=fs.readFileSync(path.join(root,file));return {file,bytes:bytes.length,gzip:zlib.gzipSync(bytes).length};}).sort((a,b)=>b.gzip-a.gzip);
-const result={builtAt:new Date().toISOString(),htmlPages:htmlFiles.length,internalLinksChecked:internalLinks,resumeBytes:resume.length,resumeSHA,og:[1200,630],sitemapRoutes:12,chunks};
+const result={builtAt:new Date().toISOString(),htmlPages:htmlFiles.length,internalLinksChecked:internalLinks,resumeBytes:resume.length,resumeSHA,og:[1200,630],sitemapRoutes:15,chunks};
 fs.mkdirSync('qa-artifacts',{recursive:true});fs.writeFileSync('qa-artifacts/static-results.json',JSON.stringify(result,null,2));
 console.log(JSON.stringify({...result,chunks:chunks.slice(0,8)},null,2));

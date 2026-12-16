@@ -67,13 +67,15 @@ test('LumaLink custom dot/dash lengths and inter-element, character and word spa
   assert.deepEqual(decode(pulses, 4), { text: 'A', marks: '.- ' });
   assert.deepEqual(decode(pulses), { text: 'AE T', marks: '.- . / -' });
   assert.deepEqual(decode(transmit('sos')), { text: 'SOS', marks: '... --- ...' });
+  const long = 'Optical link 23 '.repeat(10);
+  assert.equal(decode(transmit(long)).text, long.trim().toUpperCase());
   const altered = transmit('A');
   altered[0].units = 2;
   assert.equal(decode(altered).text, 'M');
 });
 test('Optical receiver round-trips supported input and rejects unsupported text', () => {
   for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') assert.equal(decode(transmit(c)).text, c);
-  for (const s of ['  ', '<script>', 'é', '123456789', '?', '\n']) assert.deepEqual(transmit(s), []);
+  for (const s of ['  ', '<script>', 'é', 'X'.repeat(161), '?', '\n']) assert.deepEqual(transmit(s), []);
   assert.equal(decode(transmit(' a  2 ')).text, 'A 2');
 });
 test('Sliding windows match a direct reference. Hysteresis holds until the lower threshold.', () => {

@@ -46,8 +46,11 @@ try {
     loc.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const load = async (id) => {
     await page.goto(server.url + '/projects/' + id, { waitUntil: 'load' });
-    await page.getByText('Try the model', { exact: true }).tap();
-    await model.locator('input:enabled').first().waitFor({ state: 'attached' });
+    await page.getByText(id === 'cubex' ? 'Watch the print' : 'Try the model', { exact: true }).tap();
+    await model
+      .locator('input:enabled,textarea:enabled,canvas[data-stage]')
+      .first()
+      .waitFor({ state: 'attached' });
     await page.evaluate(() => document.fonts.ready);
   };
   for (const id of models) {
@@ -136,15 +139,11 @@ try {
       } else assert.equal(await model.locator('[data-window]').getAttribute('d'), '');
     }
     if (id === 'cubex') {
-      const range = model.getByRole('slider');
-      const tool = model.locator('.tool');
-      await center(range);
-      const start = await tool.boundingBox();
-      await range.tap({ position: { x: 15, y: 26 } });
-      assert.ok((await tool.boundingBox()).x < start.x);
-      await range.press('End');
-      assert.equal(await range.inputValue(), '100');
-      assert.ok((await tool.boundingBox()).x > start.x);
+      assert.equal(await model.getByRole('slider').count(), 0);
+      await center(model.locator('canvas'));
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await model.locator('canvas[data-stage="still"]').waitFor();
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
     const oldSize = page.viewportSize();
     for (const [width, height] of sizes) {

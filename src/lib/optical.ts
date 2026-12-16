@@ -39,9 +39,10 @@ const codes = [
   '---..',
   '----.',
 ];
+export const messageLimit = 160;
 export type Pulse = { on: boolean; units: number };
 export function transmit(input: string): Pulse[] {
-  if (!/^[A-Za-z0-9 ]{1,8}$/.test(input) || !input.trim()) return [];
+  if (input.length > messageLimit || !/^[A-Za-z0-9 ]+$/.test(input) || !input.trim()) return [];
   const result: Pulse[] = [];
   for (const word of input.trim().toUpperCase().split(/ +/)) {
     if (result.length) result.push({ on: false, units: 7 });

@@ -1,0 +1,265 @@
+---
+import { cathodes, digitsEnabled } from '../lib/decoder';
+const initial = 5;
+const bits = cathodes(initial);
+const bars = [
+  [0, -69, 58, 12],
+  [34, -34, 12, 54],
+  [34, 34, 12, 54],
+  [0, 69, 58, 12],
+  [-34, 34, 12, 54],
+  [-34, -34, 12, 54],
+  [0, 0, 58, 12],
+];
+const logic = [
+  '¬w¬x¬yz + x¬y¬z',
+  'x¬yz + xy¬z',
+  '¬xy¬z',
+  '¬w¬x¬yz + x¬y¬z + xyz',
+  'z + x¬y',
+  '¬xy + yz + ¬w¬xz',
+  '¬w¬x¬y + xyz',
+];
+---
+
+<div class="demo" data-decoder>
+  <header>
+    <p class="eyebrow">Blackboard / Combinational logic</p>
+    <h2>Drive a single digit</h2>
+    <p>Flip the four switches. A zero on a cathode lights its segment. Try setting all four switches high.</p>
+  </header>
+  <div class="bench">
+    <div class="instrument">
+      <img
+        src="/studio/decoder-panel.webp"
+        width="1440"
+        height="1008"
+        loading="lazy"
+        alt="Reconstructed Blackboard display and SW3 through SW0"
+      />
+      <svg viewBox="0 0 800 560" aria-hidden="true">
+        {bars.map(([x, y, w, h], i) => (
+          <rect
+            data-lit={bits[i] === '0' ? 'yes' : 'no'}
+            x={566.5 + x - w / 2}
+            y={140.3 + y - h / 2}
+            width={w}
+            height={h}
+            rx="3"
+          />
+        ))}
+      </svg>
+      {[8, 4, 2, 1].map((bit, i) => (
+        <button
+          disabled
+          type="button"
+          role="switch"
+          aria-label={`SW${3 - i} · ${'wxyz'[i]} · weight ${bit}`}
+          aria-checked={Boolean(bit & initial)}
+          data-bit={bit}
+          style={{ left: 21.5 + i * 19 + '%' }}
+        >
+          <span></span>
+        </button>
+      ))}
+    </div>
+    <div class="rail">
+      <div class="line">
+        Input · wxyz <b data-binary>0101</b>
+      </div>
+      <div class="line">
+        Select <b>{digitsEnabled}</b>
+      </div>
+      <div class="outputs" aria-label="Cathodes a to g">
+        {[...'abcdefg'].map((char, i) => (
+          <span>
+            {char}
+            <strong data-output>{bits[i]}</strong>
+          </span>
+        ))}
+      </div>
+      <p class="readout" role="status">
+        Digit 5
+      </p>
+    </div>
+  </div>
+  <details>
+    <summary>Inspect the logic and truth table</summary>
+    <div class="tables">
+      <div>
+        <p>Adjacent variables mean AND, + means OR and ¬ means NOT.</p>
+        {logic.map((line, i) => (
+          <code>
+            {'abcdefg'[i]} = {line}
+          </code>
+        ))}
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>abcdefg</th>
+            <th>BCD</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 16 }, (_, n) => (
+            <tr aria-current={n === initial ? 'true' : undefined}>
+              <td>{n.toString(2).padStart(4, '0')}</td>
+              <td>{cathodes(n)}</td>
+              <td>{n < 10 ? n : 'X'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <p class="demo-note">
+    Browser simulation of the published Verilog. Inputs 10–15 were don’t-cares (X) during minimization. Their
+    patterns follow the equations and have no assigned decimal meaning.
+  </p>
+</div>
+<script>
+  import { onPage } from '../lib/page-lifecycle';
+  import { cathodes } from '../lib/decoder';
+  onPage((signal) => {
+    const root = document.querySelector<HTMLElement>('[data-decoder]');
+    if (!root) return;
+    const switches = [...root.querySelectorAll('button')];
+    const update = () => {
+      const n = switches.reduce(
+        (n, b) => n + (b.getAttribute('aria-checked') === 'true' ? Number(b.dataset.bit) : 0),
+        0
+      );
+      const bits = cathodes(n);
+      root.querySelector('[data-binary]')!.textContent = n.toString(2).padStart(4, '0');
+      root.querySelectorAll('rect').forEach((r, i) => (r.dataset.lit = bits[i] === '0' ? 'yes' : 'no'));
+      root.querySelectorAll('[data-output]').forEach((r, i) => (r.textContent = bits[i]));
+      root.querySelectorAll('tbody tr').forEach((tr, i) => tr.setAttribute('aria-current', String(n === i)));
+      const out = root.querySelector<HTMLElement>('[role=status]')!;
+      out.textContent = n < 10 ? 'Digit ' + n : 'Input ' + n + ' · Don’t-care';
+    };
+    switches.forEach((b) => {
+      b.disabled = false;
+      b.addEventListener(
+        'click',
+        () => {
+          b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true'));
+          update();
+        },
+        { signal }
+      );
+    });
+    update();
+  });
+</script>
+<style>
+  .instrument {
+    container-type: inline-size;
+  }
+  svg,
+  button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  rect {
+    fill: transparent;
+  }
+  rect[data-lit='yes'] {
+    fill: #ffefdf;
+    filter: drop-shadow(0 0 3px #ff0022) drop-shadow(0 0 8px #ff1236);
+  }
+  button {
+    top: 61.5%;
+    height: 29%;
+    width: 16%;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transform: translateX(-50%);
+  }
+  button span {
+    position: absolute;
+    left: 25%;
+    width: 50%;
+    height: 38%;
+    top: 47%;
+    border-radius: 0.58cqw;
+    background: repeating-linear-gradient(#505963 0, #16191c 0.52cqw, #090c0f 0.99cqw);
+    box-shadow:
+      inset 0 0 0 0.3cqw #171c22,
+      0 1cqw 0.12cqw #131619,
+      0 1.1cqw 0.9cqw #000b;
+    transition: top 110ms;
+  }
+  button span::after {
+    content: '';
+    position: absolute;
+    inset: 41% 19%;
+    background: #bdc0b7;
+  }
+  button[aria-checked='true'] span {
+    top: 11%;
+  }
+  button[aria-checked='true'] span::after {
+    background: var(--amber);
+    box-shadow: 0 0 0.64cqw #ffb24888;
+  }
+  button:hover span {
+    filter: brightness(1.4);
+  }
+  .line,
+  .outputs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--soft);
+  }
+  .line b,
+  .outputs strong {
+    letter-spacing: 0.12em;
+    font-size: 1.1rem;
+    color: var(--text);
+    display: block;
+  }
+  .readout {
+    font: 500 1.05rem var(--mono);
+    color: var(--amber);
+    padding-block: 14px;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--text);
+    padding-block: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 258px), 1fr));
+    gap: 18px;
+    padding-bottom: 24px;
+  }
+  code,
+  table {
+    display: block;
+    font: 400 0.87rem/1.8 var(--mono);
+    color: var(--soft);
+  }
+  .tables p {
+    font-size: 0.91rem;
+    margin-bottom: 16px;
+  }
+  table {
+    display: table;
+    text-align: left;
+  }
+  tr[aria-current='true'] {
+    color: var(--amber);
+    background: #ffb0400d;
+  }
+</style>

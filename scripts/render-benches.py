@@ -218,7 +218,7 @@ def gantry(part):
     return 1512,756
 
 
-for name in ['memory','board','handset','link','guide','carriage']:
+for name in (['memory','board','handset','link','guide','carriage'] if __name__ == '__main__' else []):
     selected=set(studio.args)-{'--draft'}
     if selected and name not in selected:
         continue

@@ -5,6 +5,11 @@ interface Props {
 }
 const { project } = Astro.props;
 const notes: Record<string, string> = {
+  'robotic-car':
+    'Two independent paths run in parallel. The phone drives the chassis and the wired Uno controls the arm.',
+  'bcd-decoder': 'An active-low zero lights a segment. The rightmost digit stays selected throughout.',
+  'simon-says':
+    'Button inputs use pull-ups. The firmware checks each press after a 20 ms debounce interval and waits for release.',
   fifo: 'The memory datapath and occupancy control share a clock. The reference queue belongs to the testbench, outside the DUT.',
   'fpga-arithmetic':
     'DIP switches provide operand data. Five buttons pass through two-flop synchronizers and rising-edge detectors to control register capture, reset, and operation selection. The LED bank displays the low eight result bits.',
@@ -17,6 +22,24 @@ const notes: Record<string, string> = {
     'A conceptual research data-acquisition chain from the supplied resume. Implementation source is not publicly available.',
 };
 const paths: Record<string, string[][]> = {
+  rover: [
+    ['Drive input', 'Blynk → ESP8266'],
+    ['Drive output', 'Rear motor + steering'],
+    ['Arm input', 'Four pots → Uno'],
+    ['Arm output', 'Four servos'],
+  ],
+  decoder: [
+    ['SW3 … SW0', 'w x y z'],
+    ['Logic', 'Seven equations'],
+    ['Cathodes', 'a b c d e f g'],
+    ['Digit enable', 'AN3 … AN0 = 1110'],
+  ],
+  simon: [
+    ['Buttons', 'Pins 0–3'],
+    ['Game state', 'Sequence and lives'],
+    ['Feedback', 'LEDs, piezo, LCD'],
+    ['EEPROM', 'Best score at byte 0'],
+  ],
   fifo: [
     ['Write handshake', 'wr_valid && wr_ready'],
     ['Memory array', 'Occupancy and pointers'],

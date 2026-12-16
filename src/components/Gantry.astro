@@ -1,130 +1,77 @@
 <div class="demo" data-gantry>
   <header>
-    <p class="eyebrow">CubeX / Proposed carriage</p>
-    <h2>Move the X carriage</h2>
-    <p>Drag the tool along the guide rods, or focus it and use the arrow keys.</p>
+    <p class="eyebrow">CubeX / Motion study</p>
+    <h2>From filament to a river</h2>
   </header>
-  <div class="instrument">
+  <div class="projection">
     <img
-      width="1512"
-      height="756"
+      class="poster"
+      src="/studio/launch.webp"
       loading="lazy"
-      decoding="async"
-      src="/studio/guide-bench.webp"
-      alt="Two parallel rods and a toothed belt span the gantry."
+      width="1050"
+      height="840"
+      alt="Amber calibration boat with a raised bow and open cabin"
     />
-    <img
-      width="1512"
-      height="756"
-      loading="lazy"
-      decoding="async"
-      src="/studio/carriage-bench.webp"
-      class="tool"
-      alt="Single Bowden carriage with a cooling fan, heat sink and nozzle."
-    />
-    <input
-      type="range"
-      aria-label="X carriage position across illustrative travel"
-      min="0"
-      max="100"
-      value="50"
-      disabled
-    />
-    <span class="scale" aria-hidden="true"></span>
+    <canvas
+      width="1120"
+      height="680"
+      hidden
+      role="img"
+      aria-label="An illustrated single nozzle lays down an amber boat in layers. The build plate becomes a river and the boat drifts downstream."
+    ></canvas>
   </div>
-  <p class="demo-message">
-    X position · <span data-position>50%</span> of illustrative travel
-  </p>
   <p class="demo-note">
-    X and Y motion and homing are documented. This cutaway isolates the proposed single tool and omits wiring
-    and tubing. Final travel, the permanent mount and the first calibration print remain pending.
+    Concept animation of the proposed single extruder. The rebuild has demonstrated X and Y motion and homing.
+    The first calibration print is still ahead.
   </p>
 </div>
+<script>
+  import { onPage } from '../lib/page-lifecycle';
+  onPage((signal) => {
+    const root = document.querySelector<HTMLElement>('[data-gantry]');
+    if (!root) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.at(-1)?.isIntersecting) return;
+        observer.disconnect();
+        void import('../lib/launch').then(({ launch }) => {
+          if (!signal.aborted) void launch(root, signal);
+        });
+      },
+      { rootMargin: '240px' }
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  });
+</script>
 <style>
-  .instrument {
-    max-width: 770px;
-    margin: 12px auto 22px;
-    container-type: inline-size;
-    user-select: none;
+  .projection {
+    position: relative;
+    aspect-ratio: 1120/680;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 55% 63%, #273039, #090e12 74%);
+    border-radius: 10px;
+    margin: 22px 0 15px;
   }
-  .instrument .tool {
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .projection [hidden] {
+    display: none;
+  }
+  .poster {
     position: absolute;
-    inset: 0;
-    transform: translateX(var(--offset, 0%));
-    filter: drop-shadow(0 1.1cqw 1cqw #000a);
+    width: 54%;
+    height: auto;
+    left: 23%;
+    top: 12%;
+    filter: drop-shadow(0 18px 12px #0009);
   }
-  .instrument input {
-    appearance: none;
-    position: absolute;
-    left: 17.75%;
-    top: 15%;
-    width: 64.5%;
-    height: 72%;
-    padding: 0;
-    margin: 0;
-    background: transparent;
-    cursor: grab;
-    touch-action: pan-y;
-    border: 0;
-  }
-  .instrument input:active {
-    cursor: grabbing;
-  }
-  .instrument input::-webkit-slider-thumb {
-    appearance: none;
-    width: 20cqw;
-    height: 35cqw;
-    background: transparent;
-  }
-  .instrument input::-moz-range-thumb {
-    width: 20cqw;
-    height: 35cqw;
-    border: none;
-    background: transparent;
-  }
-  .instrument input::-moz-range-track {
-    background: none;
-    border: 0;
-  }
-  .instrument input:focus-visible {
-    outline: none;
-  }
-  .instrument:has(input:focus-visible)::after {
-    content: '';
-    position: absolute;
-    left: 39%;
-    top: 15%;
-    width: 22%;
-    height: 72%;
-    transform: translateX(var(--focus-shift, 0%));
-    border-radius: 6px;
-    outline: 2px solid var(--amber);
-    pointer-events: none;
-  }
-  .scale {
-    position: absolute;
-    bottom: 2%;
-    height: 2.6%;
-    left: 27.75%;
-    width: 44.5%;
-    border-bottom: 1px solid #8493a1;
-    background: repeating-linear-gradient(to right, #8493a1 0 1px, transparent 1px 5%);
-    border-right: 1px solid #8493a1;
-  }
-  .scale::before {
-    content: '';
-    position: absolute;
-    left: var(--position, 50%);
-    bottom: 0;
-    background: var(--amber);
-    height: 145%;
-    width: 3px;
-    transform: translateX(-50%);
-  }
-  @media (max-width: 650px) {
-    .demo .instrument {
-      width: calc(100% + 20px);
-      margin: 20px -10px;
+  @media (max-width: 640px) {
+    .projection {
+      margin-inline: -12px;
     }
   }
 </style>

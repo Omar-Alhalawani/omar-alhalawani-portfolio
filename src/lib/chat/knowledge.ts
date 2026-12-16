@@ -16,13 +16,16 @@ const filters: Record<string, RegExp> = {
   emg: /biocare|emg|myoware|prosthetic|embedded/,
   lysimeter: /lysimeter|soil|daq|instrumentation|embedded/,
   cubex: /cubex|printer|marlin|3d print/,
+  rover: /robotic|robot arm|\bcar\b|gripper|claw|potentiometer|blynk|esp8266|arduino|embedded/,
+  decoder: /bcd|decoder|seven.segment|7.segment|blackboard|karnaugh|logisim|vivado|fpga/,
+  simon: /simon|memory game|stealth|handheld|eeprom|arduino|embedded/,
   skills:
     /skills?|languages?|tools?|strongest|hardware|python|automation|rtl|digital design|embedded|fpga|fifo|verification|asic|uvm|ciena/,
   education: /education|stud(y|ies|ied)|university|carleton|school|degree|graduat|college/,
   resume: /resume|\bcv\b/,
   contact: /contact|email|reach|linkedin|github|connect/,
   site: /website|site design|graphics|this site|portfolio (design|built)|illustration/,
-  other: /decoder|fpga|jpacman|robot|car\b|simon|volunteer|automation|embedded/,
+  other: /jpacman|robot|volunteer|automation|embedded/,
 };
 
 function topics(text: string) {
