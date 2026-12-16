@@ -20,7 +20,7 @@ const sizes = [
 ];
 const errors = [];
 const mockWidget =
-  'window.turnstile={ready:fn=>fn(),render:(node,options)=>{window.checks=(window.checks||0)+1; if(window.failCheck)options["error-callback"]("110200");else options.callback("XXXX.DUMMY.TOKEN.XXXX");return "test"},remove:()=>{}}';
+  'window.turnstile={render:(node,options)=>{window.checks=(window.checks||0)+1; if(window.failCheck)options["error-callback"]("110200");else options.callback("XXXX.DUMMY.TOKEN.XXXX");return "test"},remove:()=>{}}';
 const frame = (data) => 'data: ' + JSON.stringify(data) + '\n\n';
 const done = frame({ type: 'done' });
 async function setup(width, height, touch) {

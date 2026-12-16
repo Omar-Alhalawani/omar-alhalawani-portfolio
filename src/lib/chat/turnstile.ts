@@ -1,7 +1,6 @@
 interface Widget {
   render(node: HTMLElement, options: Record<string, unknown>): string;
   remove(id: string): void;
-  ready(fn: () => void): void;
 }
 declare global {
   interface Window {
@@ -28,7 +27,7 @@ function load() {
       tag.onload = () => {
         clearTimeout(timer);
         const api = window.turnstile;
-        if (api) api.ready(() => resolve(api));
+        if (api?.render) resolve(api);
         else fail();
       };
       document.head.append(tag);
@@ -38,7 +37,15 @@ function load() {
 export async function challenge(node: HTMLElement, signal: AbortSignal) {
   const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
   if (!sitekey) throw Error('offline');
-  const api = await load();
+  signal.throwIfAborted();
+  delete node.dataset.failure;
+  // A visitor can stop while the external script is still downloading.
+  const api = await Promise.race([
+    load(),
+    new Promise<never>((_, reject) =>
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true }),
+    ),
+  ]);
   signal.throwIfAborted();
   let id: string | undefined;
   try {
