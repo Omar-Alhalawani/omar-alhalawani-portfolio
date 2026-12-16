@@ -94,6 +94,8 @@ test('All case IDs resolve once, and the assistant retrieves the promoted projec
     assert.ok(selectTopics(question).includes(key));
     const p = featuredProjects.find((p) => p.id === id)!;
     assert.ok(!record.includes(p.title));
+    assert.ok(p.source?.startsWith('https://github.com/Omar-Alhalawani/'));
+    assert.ok(instructions(question).includes(p.source!));
     assert.ok(instructions(question).includes('/projects/' + p.id));
   }
 });

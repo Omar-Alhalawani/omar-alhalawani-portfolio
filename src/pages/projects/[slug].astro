@@ -68,7 +68,7 @@ const sceneLabel: Record<string, string> = {
               {project.id === 'emg' ? 'View repository' : 'View source'}
             </Button>
           )}
-          <Button href="#interactive-model" variant={project.id === 'robotic-car' ? 'primary' : 'secondary'}>
+          <Button href="#interactive-model">
             {project.id === 'cubex' ? 'Watch the print' : 'Try the model'}
           </Button>
         </div>
@@ -222,17 +222,15 @@ const sceneLabel: Record<string, string> = {
         )}
         {project.id === 'fifo' && <FifoSignals />}
         <div class="case-source">
-          {project.id === 'robotic-car' ? (
+          {project.source ? (
             <>
               <p class="eyebrow">Primary evidence</p>
-              <p>
-                The stills come from the team’s demonstration video. The project report and the two control
-                sketches document the hardware and signal mapping.
-              </p>
-            </>
-          ) : project.source ? (
-            <>
-              <p class="eyebrow">Primary evidence</p>
+              {project.id === 'robotic-car' && (
+                <p>
+                  The stills come from the team’s demonstration video. The report and both control sketches
+                  are in the repository.
+                </p>
+              )}
               <a class="text-link" href={project.source} target="_blank" rel="noopener noreferrer">
                 Open the public repository
               </a>

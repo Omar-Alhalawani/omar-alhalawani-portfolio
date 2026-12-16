@@ -79,7 +79,7 @@ export const projects:Project[]=[
   {
     id:'robotic-car', title:'Wireless IoT Robotic Car & Hazard-Disposal Arm', shortTitle:'ROBOTICS', category:'EMBEDDED / ROBOTICS',
     description:'A salvaged RC chassis carries a four-servo arm. Wi-Fi handles the drive, while a handheld controller gives the operator direct control of the claw.',
-    tags:['ESP8266','Arduino Uno','Blynk','C++'], scene:'rover',status:'Team prototype · Simulated object handling',
+    tags:['ESP8266','Arduino Uno','Blynk','C++'], source:github+'Wireless_IoT-Controlled_Robotic_Car',scene:'rover',status:'Team prototype · Simulated object handling',
     architecture:['Blynk and ESP8266','L298N and steering servo','Arduino Uno and four pots','Servo linkage and claw'],
     sections:[
       {title:'Reworking the chassis',text:'I led a three-person team building a vehicle to collect small stand-ins for hazardous material. We kept the rear DC drive and front steering axle of an RC car. Unreliable steering led us to replace the original actuator with an HS-322HD servo on a custom wooden mount.'},
