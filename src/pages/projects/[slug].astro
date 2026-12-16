@@ -34,14 +34,13 @@ const sceneLabel: Record<string, string> = {
     </a>
     <section class="case-hero">
       <div class="case-heading">
-        <Eyebrow>{project.category}</Eyebrow>
+        <Eyebrow>{project.category.toLowerCase().replace(/\brtl\b/g, 'RTL').replace(/\bfpga\b/g, 'FPGA')}</Eyebrow>
         <h1
           data-title-length={
             project.title.length > 48 ? 'very-long' : project.title.length > 32 ? 'long' : 'normal'
           }
         >
           {project.title}
-          <span>.</span>
         </h1>
         <p class="lead">{project.description}</p>
         <div class="tech-tags">
@@ -50,7 +49,7 @@ const sceneLabel: Record<string, string> = {
           ))}
         </div>
         <p class="case-status">
-          <span aria-hidden="true">●</span> {project.status}
+          {project.status}
         </p>
         <div class="actions">
           {project.source && (
@@ -58,7 +57,7 @@ const sceneLabel: Record<string, string> = {
               {project.id === 'emg' ? 'View repository' : 'View source'}
             </Button>
           )}
-          <Button href="#architecture">View Architecture</Button>
+          <Button href="#architecture">View architecture</Button>
         </div>
       </div>
       <figure class="case-art">
@@ -110,7 +109,7 @@ const sceneLabel: Record<string, string> = {
         ))}
         {project.id === 'fifo' && (
           <section id="simulation-evidence" class="simulation-evidence">
-            <p class="eyebrow">Results // Public-source simulation</p>
+            <p class="art-caption">Public-source simulation</p>
             <h2>Directed Testbench Results</h2>
             <p>
               The unchanged public RTL and queue-scoreboard testbench passed in Icarus Verilog 11.0 with
@@ -287,7 +286,7 @@ const sceneLabel: Record<string, string> = {
     margin-right: 7px;
   }
   .case-canvas {
-    background: radial-gradient(ellipse, #1d2730, transparent 70%);
+    background: radial-gradient(ellipse, #252b30, transparent 72%);
   }
   .case-canvas img {
     width: 100%;
@@ -356,10 +355,10 @@ const sceneLabel: Record<string, string> = {
   }
   .simulation-evidence {
     margin: 36px auto;
-    border: 1px solid var(--edge);
-    border-radius: var(--radius-panel);
-    background: var(--bg-raised);
-    padding: clamp(16px, 3vw, 38px);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    padding: clamp(20px, 3vw, 38px) 0;
   }
   .simulation-evidence figure {
     margin-top: 28px;
