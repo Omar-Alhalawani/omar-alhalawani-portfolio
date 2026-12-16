@@ -1,92 +1,37 @@
 ---
 import type { Project } from '../data/projects';
-interface Props {
-  project: Project;
-}
-const { project } = Astro.props;
+interface Props { project: Project; featured?: boolean; }
+const {project,featured=false}=Astro.props;
+const category=project.category.toLowerCase().replace(/\brtl\b/g,'RTL').replace(/\bfpga\b/g,'FPGA');
 ---
-
-<a
-  class="project-card"
-  href={`/projects/${project.id}`}
-  data-project={project.id}
-  data-astro-prefetch="hover"
->
+<a class:list={['project-card',{'project-card--featured':featured}]} href={'/projects/'+project.id} data-project={project.id} data-astro-prefetch="hover">
   <div class="project-visual">
-    <picture>
-      <source media="(max-width: 1050px)" srcset={`/studio/${project.scene}-card.webp`} />
-      <img
-        src={`/studio/${project.scene}-card.webp`}
-        srcset={`/studio/${project.scene}-card.webp 520w, /studio/${project.scene}.webp 1050w`}
-        sizes="(max-width:660px) 88vw, (max-width:1050px) 43vw, 28vw"
-        width="1050"
-        height="840"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    </picture>
+    <img src={'/studio/'+project.scene+'-card.webp'} srcset={'/studio/'+project.scene+'-card.webp 520w, /studio/'+project.scene+'.webp 1050w'} sizes={featured?'(max-width:760px) 90vw, 53vw':'(max-width:640px) 90vw, (max-width:950px) 44vw, 36vw'} width="1050" height="840" alt="" loading="lazy" decoding="async"/>
   </div>
-  <p class="project-category">{project.category}</p>
-  <h3>{project.title}</h3>
-  <p class="project-description">{project.description}</p>
-  <div class="project-technologies">{project.tags.slice(0, 3).join(' · ')}</div>
+  <div class="project-copy">
+    <p class="project-category">{category}</p>
+    <h3>{project.title}</h3>
+    <p class="project-description">{project.description}</p>
+    <div class="project-end"><span>{project.status}</span><span class="project-arrow" aria-hidden="true">↗</span></div>
+  </div>
 </a>
 <style>
-  .project-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    align-items: start;
-  }
-  .project-visual {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    aspect-ratio: 1.5;
-    background: radial-gradient(ellipse at 60% 35%, #202830 0, #101419 73%);
-    border: 1px solid var(--edge);
-    border-radius: var(--radius-panel);
-    transition: border-color 0.2s;
-    overflow: hidden;
-  }
-  picture {
-    width: 100%;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1.5;
-  }
-  img {
-    width: 83.333%;
-    height: auto;
-    display: block;
-    transition: transform 0.4s var(--ease-out);
-  }
-  .project-category {
-    font: 400 0.75rem/1.5 var(--mono);
-    letter-spacing: 0.06em;
-    color: var(--amber);
-    margin: 22px 0 10px;
-  }
-  h3 {
-    font-size: clamp(1.4rem, 1.9vw, 1.8rem);
-    transition: color 0.2s;
-  }
-  .project-description {
-    margin: 14px 0 20px;
-  }
-  .project-technologies {
-    margin-top: auto;
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
-  .project-card:is(:hover, :focus-visible) .project-visual {
-    border-color: #bc8f52;
-  }
-  .project-card:is(:hover, :focus-visible) img {
-    transform: scale(1.055);
-  }
-  .project-card:is(:hover, :focus-visible) h3 {
-    color: var(--amber);
-  }
+  .project-card { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); align-items:start; }
+  .project-visual { width:100%; aspect-ratio:1.52; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at 52% 45%,#2b3542,#131522 73%); }
+  .project-visual img { display:block; width:86%; height:auto; max-height:100%; object-fit:contain; transition:transform .45s var(--ease-out); }
+  .project-copy { padding-top:20px; min-width:0; }
+  .project-category { color:var(--muted); font-size:.84rem; margin-bottom:8px; }
+  h3 { font:400 clamp(1.65rem,2.6vw,2.8rem)/1.11 Georgia,serif; letter-spacing:-.045em; color:var(--text); }
+  .project-description { margin-top:14px; max-width:54ch; line-height:1.65; font-size:.95rem; }
+  .project-end { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:12px; border-top:1px solid var(--line); font-size:.8rem; color:var(--muted); }
+  .project-arrow { color:var(--amber); font-size:1.6rem; line-height:1; transition:transform .2s var(--ease-out); }
+  .project-card:is(:hover,:focus-visible) img { transform:scale(1.04); }
+  .project-card:is(:hover,:focus-visible) h3 { color:var(--amber); }
+  .project-card:is(:hover,:focus-visible) .project-arrow { transform:translate(2px,-2px); }
+  .project-card--featured { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:clamp(24px,5vw,80px); align-items:center; }
+  .project-card--featured .project-visual { aspect-ratio:1.27; }
+  .project-card--featured h3 { font-size:clamp(2rem,4.2vw,4.1rem); line-height:1.03; }
+  .project-card--featured .project-copy { padding:0; }
+  .project-card--featured .project-description { margin-top:20px; font-size:1.03rem; }
+  @media(max-width:760px){.project-card--featured{grid-template-columns:1fr;gap:18px;} .project-card--featured .project-visual{aspect-ratio:1.4;} .project-card--featured h3{font-size:clamp(1.9rem,7vw,3rem);} .project-card--featured .project-description{margin-top:14px;}}
 </style>
