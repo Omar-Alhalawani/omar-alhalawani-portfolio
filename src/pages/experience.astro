@@ -2,6 +2,7 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ExperienceCard from '../components/ExperienceCard.astro';
 import VerificationVisual from '../components/VerificationVisual.astro';
+import Package from '../components/Package.astro';
 import Button from '../components/Button.astro';
 import { experience } from '../data/experience';
 ---
@@ -23,6 +24,10 @@ import { experience } from '../data/experience';
         <ExperienceCard item={item} />
       ))}
     </section>
+    <section class="hardware-study" aria-labelledby="hardware-study-title">
+      <div><h2 id="hardware-study-title">Anatomy of a package</h2><p>A conceptual look at the layers of a chip assembly. Explore the relationship between silicon die, substrate and circuit board.</p></div>
+      <div class="hardware-stage"><Package /></div>
+    </section>
     <div class="experience-note">
       <span class="eyebrow">Public scope</span>
       <p>
@@ -41,6 +46,11 @@ import { experience } from '../data/experience';
   </div>
 </SiteLayout>
 <style>
+  .hardware-study { border-top:1px solid var(--line); display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); align-items:center; gap:clamp(28px,6vw,80px); padding-block:clamp(36px,6vw,84px); }
+  .hardware-study h2 { margin-bottom:18px; }
+  .hardware-study p { max-width:42ch; }
+  .hardware-stage { --soft:#dddbe0; --amber:#f0aa8b; --text:#f1eee5; color:#f1eee5; background:#111324; overflow:hidden; padding:clamp(24px,3vw,48px) 24px 18px; }
+  @media(max-width:760px){.hardware-study{grid-template-columns:1fr;}.hardware-stage{padding:28px 16px 12px;}}
   .experience-flagship {
     display: grid;
     grid-template-columns: 0.9fr 1.15fr;
