@@ -1,7 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Globe from '../components/Globe.astro';
-import Eyebrow from '../components/Eyebrow.astro';
 import { site } from '../data/site';
 ---
 
@@ -12,16 +11,15 @@ import { site } from '../data/site';
   <div class="container">
     <section class="contact-hero">
       <div class="contact-copy">
-        <Eyebrow>Contact · Engineering inquiries</Eyebrow>
-        <h1>Contact</h1>
+        <h1>Get in touch.</h1>
         <p class="lead">For engineering roles, research, or project collaboration, get in touch.</p>
         <aside class="contact-details">
           <div>
-            <span class="contact-label">EMAIL</span>
+            <span class="contact-label">Email</span>
             <a href={`mailto:${site.email}`}>{site.email}</a>
           </div>
           <div>
-            <span class="contact-label">ELSEWHERE</span>
+            <span class="contact-label">Elsewhere</span>
             <a href={site.github} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
@@ -30,7 +28,7 @@ import { site } from '../data/site';
             </a>
           </div>
           <div>
-            <span class="contact-label">BASED IN</span>
+            <span class="contact-label">Based in</span>
             <p>
               {site.location}
               <br />
@@ -237,10 +235,10 @@ import { site } from '../data/site';
   }
   .contact-label {
     display: block;
-    font: 400 0.8125rem/1.8 var(--mono);
+    font: 400 0.875rem/1.8 var(--body);
     color: var(--muted);
     margin-bottom: 4px;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.01em;
   }
   .contact-details a {
     display: flex;
@@ -279,10 +277,11 @@ import { site } from '../data/site';
     scroll-margin-top: 100px;
   }
   form {
-    border: 1px solid var(--edge);
-    padding: clamp(22px, 4vw, 48px);
-    border-radius: var(--radius-panel);
-    background: var(--bg-raised);
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 36px 0 0;
+    border-radius: 0;
+    background: transparent;
   }
   form h2 {
     font-size: 32px;
