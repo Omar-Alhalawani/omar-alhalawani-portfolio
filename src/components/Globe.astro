@@ -7,7 +7,7 @@ const globe = view(50);
   <svg
     viewBox="-250 -250 500 500"
     role="img"
-    aria-label="A globe with illustrative links from Ottawa to Europe and South America."
+    aria-label="Interactive globe showing Ottawa, Canada."
   >
     <defs>
       <radialGradient id="water" cx=".35" cy=".25" r=".76">
@@ -22,15 +22,14 @@ const globe = view(50);
         <stop offset="1" stop-color="#6b8699" />
       </linearGradient>
     </defs>
-    <circle r="214" stroke="#303941" fill="none" stroke-dasharray="1 7" />
+    <circle r="214" stroke="#303941" fill="none" stroke-dasharray="1 7" opacity=".4" />
     <circle r="200" stroke="#8fa6b7" fill="url(#water)" />
     <g fill="none" stroke-linecap="round">
-      <path class="mesh" d={globe.mesh} stroke="#93bbd5" opacity=".21" stroke-width=".7" />
+      <path class="mesh" d={globe.mesh} stroke="#a8b1b6" opacity=".16" stroke-width=".7" />
       <path class="dots" d={globe.dots} stroke="url(#shore)" stroke-width="3.1" />
       <path class="coasts" d={globe.coasts} stroke="#7e9cb3" stroke-width=".8" />
-      <path class="arcs" d={globe.arcs} stroke="#ffb652" stroke-width="1.6" />
     </g>
-    {globe.nodes.map((p, i) => (
+    {globe.nodes.slice(0, 1).map((p, i) => (
       <g class="place" transform={`translate(${p.x} ${p.y})`} opacity={Number(p.visible)}>
         <circle r={i ? 8 : 16} fill="#ffad333d" />
         <circle r={i ? 3.5 : 6} fill="#ffc366" stroke="#ffeccd" />
@@ -49,7 +48,7 @@ const globe = view(50);
       </g>
     ))}
   </svg>
-  <figcaption>Illustrative communication paths</figcaption>
+  <figcaption>Based in Ottawa, Canada</figcaption>
   <div class="rotate" hidden>
     <label for="globe-angle">Rotate globe</label>
     <input type="range" id="globe-angle" min="-130" max="230" step="1" value="50" />
@@ -70,7 +69,7 @@ const globe = view(50);
         sphere = host.querySelector('svg')!;
       const redraw = () => {
         const geo = view(input.valueAsNumber);
-        for (const key of ['mesh', 'dots', 'coasts', 'arcs'] as const)
+        for (const key of ['mesh', 'dots', 'coasts'] as const)
           host.querySelector('.' + key)!.setAttribute('d', geo[key]);
         host.querySelectorAll('.place').forEach((node, i) => {
           const p = geo.nodes[i];
@@ -137,7 +136,7 @@ const globe = view(50);
     width: 100%;
     cursor: grab;
     touch-action: pan-y pinch-zoom;
-    background: radial-gradient(circle, #182231 30%, transparent 69%);
+    background: transparent;
   }
   svg:active {
     cursor: grabbing;
