@@ -67,6 +67,8 @@ export function acceptedOrigin(req: Request, env: NodeJS.ProcessEnv, dev: boolea
   return (
     url.protocol === 'https:' &&
     [
+      'omaralhalawani.dev',
+      'www.omaralhalawani.dev',
       'omar-alhalawani-portfolio.vercel.app',
       env.VERCEL_URL,
       env.VERCEL_BRANCH_URL,

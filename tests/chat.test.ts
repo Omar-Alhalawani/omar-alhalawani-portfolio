@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { instructions, localReply, selectTopics } from '../src/lib/chat/knowledge.ts';
 import { place, ids } from '../src/lib/chat/places.ts';
-import { validate, limiter, verify } from '../src/lib/chat/validation.ts';
+import { acceptedOrigin, validate, limiter, verify } from '../src/lib/chat/validation.ts';
 import { chat } from '../src/lib/chat/server.ts';
 import { streamAnswer } from '../src/lib/chat/stream.ts';
 import { readEvents, type Turn, type EventData } from '../src/lib/chat/protocol.ts';
@@ -113,6 +113,19 @@ test('Turn validation and limits', () => {
     assert.equal(validate({ ...sample, turns }), undefined);
   assert.equal(validate({ ...sample, turns: [...full, ...full, ...full, full[0]] })?.turns.length, 7);
   assert.deepEqual(validate({ ...sample, turns: [user(' '), question] })?.turns, [question]);
+});
+test('Custom domains require exact HTTPS same-origin requests', () => {
+  for (const host of ['omaralhalawani.dev', 'www.omaralhalawani.dev', 'omar-alhalawani-portfolio.vercel.app']) {
+    const origin = 'https://' + host;
+    assert.ok(acceptedOrigin(new Request(origin + '/api/ask', { headers: { origin } }), env, false));
+    assert.equal(
+      acceptedOrigin(new Request(origin + '/api/ask', { headers: { origin: 'https://attacker.vercel.app' } }), env, false),
+      false,
+    );
+  }
+  for (const origin of ['http://omaralhalawani.dev', 'https://omaralhalawani.dev.evil.test', 'https://attacker.vercel.app']) {
+    assert.equal(acceptedOrigin(new Request(origin + '/api/ask', { headers: { origin } }), env, false), false);
+  }
 });
 test('GET and rejected requests never generate', async () => {
   let calls = 0;

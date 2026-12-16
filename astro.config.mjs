@@ -2,10 +2,9 @@ import vercel from '@astrojs/vercel';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 
-// Keep public metadata stable across preview deployments.
-const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+// Keep public metadata on the custom domain across all deployments.
 export default defineConfig({
-  site: host ? `https://${host}` : 'https://omar-alhalawani-portfolio.vercel.app',
+  site: 'https://omaralhalawani.dev',
   output: 'static',
   adapter: vercel(),
   trailingSlash: 'never',
