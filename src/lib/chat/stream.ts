@@ -2,8 +2,8 @@ import { place } from './places.ts';
 import { errors, type EventData, type Code } from './protocol.ts';
 
 // Hold one unfinished word (including links) or marker, never a whole answer.
-export function renderer(emit: (event: EventData) => void) {
-  const seen = new Set<string>();
+export function renderer(emit: (event: EventData) => void, recommended: readonly string[] = []) {
+  const markers: string[] = [];
   let pending = '',
     hasText = false;
   function write(final = false) {
@@ -18,10 +18,7 @@ export function renderer(emit: (event: EventData) => void) {
         pending = pending.slice(marker.length);
         const id = marker.match(/^<<\s*show:\s*([a-z0-9-]+)\s*>>$/i)?.[1];
         const location = id && place(id);
-        if (location && seen.size < 2 && !seen.has(location.href)) {
-          seen.add(location.href);
-          emit({ type: 'show', id: location.id, label: location.label });
-        }
+        if (location && markers.length < 2 && !markers.includes(location.id)) markers.push(location.id);
         continue;
       }
       const word = pending.match(/^(?:\s+|[^\s<]+)/)![0];
@@ -41,6 +38,13 @@ export function renderer(emit: (event: EventData) => void) {
     finish() {
       write(true);
       if (!hasText) throw Error('unknown');
+      const seen = new Set<string>();
+      for (const id of [...recommended, ...markers]) {
+        const location = place(id);
+        if (!location || seen.has(location.href) || seen.size >= 2) continue;
+        seen.add(location.href);
+        emit({ type: 'show', id: location.id, label: location.label });
+      }
     },
   };
 }
@@ -57,6 +61,7 @@ export function streamAnswer(
   request: Request,
   source: (signal: AbortSignal) => AsyncIterable<string>,
   timeout = 25000,
+  recommended: readonly string[] = [],
 ) {
   const left = new AbortController();
   const signal = AbortSignal.any([left.signal, request.signal, AbortSignal.timeout(timeout)]);
@@ -67,7 +72,7 @@ export function streamAnswer(
         if (!left.signal.aborted && !request.signal.aborted)
           controller.enqueue(encoder.encode('data: ' + JSON.stringify(event) + '\n\n'));
       };
-      const output = renderer(emit);
+      const output = renderer(emit, recommended);
       try {
         for await (const chunk of source(signal)) {
           signal.throwIfAborted();
