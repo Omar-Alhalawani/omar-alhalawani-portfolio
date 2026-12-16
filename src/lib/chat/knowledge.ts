@@ -6,7 +6,7 @@ import { ids, place } from './places.ts';
 import type { Turn } from './protocol.ts';
 
 const filters: Record<string, RegExp> = {
-  drift: /fast\s*(?:&|and)\s*furious|\bdrift\w*\b|arcade|warehouse run|sideways precision|precision pickup|midnight circuit|servo arena|\b(?:racing|race|handbrake|countersteer\w*|fullscreen|gamepad|levels?|high scores?|personal bests?)\b|\b(?:car|robot) game\b|\b(?:the|this) game\b/,
+  drift: /fast\s*(?:&|and)\s*furious|\bdrift\w*\b|arcade|warehouse run|sideways precision|precision pickup|midnight circuit|servo arena|\b(?:racing|race|handbrake|countersteer\w*|fullscreen|gamepad|levels?|high scores?|personal bests?)\b|\b(?:car|robot) game\b|\b(?:the|this) game\b|\b(?:game controls|how (?:do|can) i play|how to play)\b/,
   profile: /\b(?:omar|background|biography|about you|awards?|scholarship|honou?r|recognition|gpa|grades?|training|certificat\w*|doulos|leadership|community|volunteer\w*|languages?|robotics team|cprt|student teams?)\b/,
   ciena: /ciena|asic|uvm|cocotb|verification|regression|fault injection|makefile|testbench/,
   teaching: /teaching|tutor|ecor|\bta\b/,
@@ -33,6 +33,11 @@ const filters: Record<string, RegExp> = {
 function topics(text: string) {
   const q = text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const found = Object.keys(filters).filter((k) => filters[k].test(q));
+  // Specific Simon questions should not be mistaken for racing questions.
+  if (/simon|memory game|stealth mode/.test(q) && !/drift|furious|racing|arcade/.test(q)) {
+    const i = found.indexOf('drift');
+    if (i !== -1) found.splice(i, 1);
+  }
   if (found.includes('drift') && !found.includes('rover')) found.push('rover');
   if (
     /compare|comparison|overview|best projects|all projects|portfolio summary|what has omar built/.test(q) ||
