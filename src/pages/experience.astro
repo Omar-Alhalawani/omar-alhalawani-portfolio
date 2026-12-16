@@ -1,6 +1,5 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import Eyebrow from '../components/Eyebrow.astro';
 import ExperienceCard from '../components/ExperienceCard.astro';
 import VerificationVisual from '../components/VerificationVisual.astro';
 import Button from '../components/Button.astro';
@@ -14,7 +13,6 @@ import { experience } from '../data/experience';
   <div class="container">
     <section id="ciena" class="experience-flagship" aria-label="Ciena ASIC verification experience">
       <div class="flagship-copy">
-        <Eyebrow>Experience · ASIC verification</Eyebrow>
         <ExperienceCard item={experience[0]} compact heading="h1" />
       </div>
       <VerificationVisual />
@@ -34,8 +32,7 @@ import { experience } from '../data/experience';
     </div>
     <section class="cta-band">
       <div>
-        <Eyebrow>Project case studies</Eyebrow>
-        <h2>Selected Projects</h2>
+        <h2>Selected projects</h2>
       </div>
       <Button href="/projects" variant="primary">
         View projects
