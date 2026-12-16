@@ -1,6 +1,6 @@
 # Omar Alhalawani · Engineering portfolio
 
-[Public site](https://omar-alhalawani-portfolio.vercel.app/) · [Repository](https://github.com/Omar-Alhalawani/omar-alhalawani-portfolio)
+[Public site](https://omaralhalawani.dev/) · [Repository](https://github.com/Omar-Alhalawani/omar-alhalawani-portfolio)
 
 This static Astro site presents ASIC verification, RTL, FPGA, embedded systems, and instrumentation work. The hardware illustrations are conceptual. No employer designs appear in the models.
 
@@ -85,4 +85,4 @@ npm run build
 
 ## Deployment
 
-The existing Vercel project uses Astro at the repository root and publishes `dist`. Keep preview work on a separate branch. The production branch is `main`. The canonical URL uses `VERCEL_PROJECT_PRODUCTION_URL` with the public site as the fallback, so preview hostnames stay out of the sitemap.
+The existing Vercel project uses Astro at the repository root and publishes `dist`. Keep preview work on a separate branch. The production branch is `main`. The canonical URL is `https://omaralhalawani.dev`, including in previews, so deployment hostnames stay out of the sitemap.
