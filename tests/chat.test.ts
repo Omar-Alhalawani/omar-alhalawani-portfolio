@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { instructions, localReply, selectTopics } from '../src/lib/chat/knowledge.ts';
+import { instructions, localReply, selectTopics, recommendedLinks } from '../src/lib/chat/knowledge.ts';
 import { place, ids } from '../src/lib/chat/places.ts';
 import { acceptedOrigin, validate, limiter, verify } from '../src/lib/chat/validation.ts';
 import { chat } from '../src/lib/chat/server.ts';
@@ -113,6 +113,31 @@ test('Recruiter questions receive concrete role-specific hiring evidence', () =>
   }
   assert.match(instructions([user('Why should I hire Omar?'), bot('His verification experience.'), user('Can you give an example?')]), /Industrial relevance/);
   assert.doesNotMatch(instructions([user('How do I drift?')]), /Industrial relevance/);
+});
+test('Relevant navigation buttons are selected for explicit questions and follow-ups', () => {
+  for (const [q, expected] of [
+    ['Why should I hire Omar?', 'resume'],
+    ['Why hire Omar for ASIC verification?', 'experience-ciena'],
+    ['How do I play Fast & Furious Mode?', 'game-drift'],
+    ['Show me the original robotic car video', 'rover-video'],
+    ['Where is the robotics simulator?', 'rover-simulator'],
+    ['Show the FIFO VCD evidence', 'fifo-evidence'],
+    ['How does the BCD decoder work?', 'project-decoder'],
+    ['How do I play Simon-Says?', 'project-simon'],
+    ['Tell me about LumaLink', 'project-lumalink'],
+    ['What scholarships has Omar received?', 'about'],
+    ['Where can I contact Omar?', 'contact'],
+  ]) assert.equal(recommendedLinks([user(q)])[0], expected, q);
+  assert.deepEqual(recommendedLinks([user('What is the weather?')]), []);
+  assert.equal(recommendedLinks([user('Tell me about LumaLink'), bot('An optical link.'), user('How does that work?')])[0], 'project-lumalink');
+});
+test('Successful responses get safe navigation buttons even without model markers', async () => {
+  const data = await events(await chat(request({ ...sample, turns: [user('Why should I hire Omar?')] }), settings));
+  assert.deepEqual(data.filter((e) => e.type === 'show').map((e) => e.id), ['resume', 'experience']);
+  const game = await events(await chat(request({ ...sample, turns: [user('How do I drift?')] }), {
+    ...settings, generate: async function* () { yield 'Use Space. <<show:bad>>'; },
+  }));
+  assert.deepEqual(game.filter((e) => e.type === 'show').map((e) => e.id), ['game-drift']);
 });
 test('Sensitive or adversarial questions get bounded replies', () => {
   for (const q of [
