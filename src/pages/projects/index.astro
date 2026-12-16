@@ -1,6 +1,5 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import Eyebrow from '../../components/Eyebrow.astro';
 import ProjectExplorer from '../../components/ProjectExplorer.astro';
 import Button from '../../components/Button.astro';
 import { featuredProjects, additionalProjects } from '../../data/projects';
@@ -12,8 +11,7 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
 >
   <div class="container">
     <section class="page-intro">
-      <Eyebrow>Engineering projects</Eyebrow>
-      <h1>Projects</h1>
+      <h1>Selected work.</h1>
       <p class="lead">
         RTL, FPGA, real-time communication, instrumentation, and mechanical hardware. Select a project to
         explore its architecture and implementation.
@@ -24,8 +22,7 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
       <ProjectExplorer projects={featuredProjects} />
     </section>
     <section class="additional-projects" aria-labelledby="additional-title">
-      <Eyebrow>Software, embedded hardware & automation</Eyebrow>
-      <h2 id="additional-title">Additional Projects</h2>
+      <h2 id="additional-title">More projects</h2>
       <div>
         {additionalProjects.map((project) => (
           <article>
@@ -49,7 +46,6 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
     </section>
     <section class="cta-band">
       <div>
-        <Eyebrow>Read the implementation</Eyebrow>
         <h2>Code & documentation</h2>
         <p>
           Public repositories are linked where available.
