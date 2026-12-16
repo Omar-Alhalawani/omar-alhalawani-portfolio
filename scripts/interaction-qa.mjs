@@ -31,13 +31,22 @@ try {
   assert.deepEqual(errors, []);
   result.pointer = true;
   await page.goto(base + '/contact', { waitUntil: 'networkidle' });
-  const surface = page.locator('.map svg'),
+  const surface = page.locator('.map svg');
+  await surface.scrollIntoViewIfNeeded();
+  await page.waitForSelector('.map svg[tabindex="0"]');
+  const original = await surface.locator('.arcs').getAttribute('d'),
     rect = await surface.boundingBox();
   await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
   await page.mouse.down();
   await page.mouse.move(rect.x + rect.width / 2 + 100, rect.y + rect.height / 2, { steps: 8 });
   await page.mouse.up();
-  assert.notEqual(await page.locator('#globe-angle').inputValue(), '50');
+  await page.waitForFunction(d => document.querySelector('.map path.arcs').getAttribute('d') !== d, original);
+  assert.equal(await page.locator('.map input, .map button').count(), 0);
+  assert.equal(await surface.evaluate(el => document.activeElement === el), false, 'Dragging must not focus the globe');
+  assert.equal(await surface.evaluate(el => getComputedStyle(el).userSelect), 'none');
+  const afterDrag = await surface.locator('.arcs').getAttribute('d');
+  await surface.click({ position: { x: rect.width * .75, y: rect.height / 2 } });
+  await page.waitForFunction(d => document.querySelector('.map path.arcs').getAttribute('d') !== d, afterDrag);
   // Hold each model's code in flight to reproduce the first-click race under
   // network latency. Controls must wait, then accept exactly the first action.
   for (const [path, id, chunk, button, key, expected] of [

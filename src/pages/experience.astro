@@ -9,7 +9,7 @@ import { experience } from '../data/experience';
 
 <SiteLayout
   title="Experience — Omar Alhalawani"
-  description="ASIC verification methodology at Ciena, research instrumentation at Carleton, and teaching digital systems. Public-safe engineering experience."
+  description="ASIC verification methodology at Ciena, research instrumentation at Carleton, and teaching digital systems."
 >
   <div class="container">
     <section id="ciena" class="experience-flagship" aria-label="Ciena ASIC verification experience">
@@ -25,13 +25,6 @@ import { experience } from '../data/experience';
         <ExperienceCard item={item} />
       ))}
     </section>
-    <div class="experience-note">
-      <span class="eyebrow">Public scope</span>
-      <p>
-        These summaries describe responsibilities and methods. They do not expose internal RTL,
-        specifications, benchmarks, or confidential employer designs.
-      </p>
-    </div>
     <section class="cta-band">
       <div>
         <Eyebrow>Project case studies</Eyebrow>
@@ -58,21 +51,6 @@ import { experience } from '../data/experience';
     font-size: 0.8rem;
     margin-bottom: 24px;
   }
-  .experience-note {
-    border-top: 1px solid var(--line);
-    padding-block: 32px 56px;
-    display: grid;
-    grid-template-columns: 240px 1fr;
-    gap: 60px;
-  }
-  .experience-note > .eyebrow {
-    font-size: 0.8rem;
-  }
-  .experience-note > p {
-    font-size: 1rem;
-    max-width: 720px;
-    color: var(--muted);
-  }
   @media (max-width: 1000px) {
     .experience-flagship {
       grid-template-columns: 1fr;
@@ -85,10 +63,6 @@ import { experience } from '../data/experience';
       gap: 32px;
       padding-block: 42px 48px;
     }
-    .experience-note {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
   }
   @media (max-width: 800px) {
     .experience-flagship {
@@ -98,9 +72,6 @@ import { experience } from '../data/experience';
     .flagship-copy > .eyebrow {
       font-size: 0.8rem;
       margin-bottom: 16px;
-    }
-    .experience-note {
-      padding-block: 24px 40px;
     }
   }
 </style>
