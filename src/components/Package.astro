@@ -3,10 +3,12 @@ const layers = ['board', 'carrier', 'die'];
 ---
 
 <figure class="package">
-  <div
+  <button
     class="model"
-    role="img"
-    aria-label="A conceptual chip assembly with a silicon die on a package substrate and a printed circuit board."
+    type="button"
+    aria-label="Exploded view of the chip assembly (silicon die, substrate and PCB)"
+    aria-pressed="true"
+    disabled
   >
     {layers.map((name) => (
       <picture>
@@ -40,36 +42,19 @@ const layers = ['board', 'carrier', 'die'];
         </g>
       ))}
     </svg>
-    <div class="labels" aria-hidden="true">
+    <span class="labels" aria-hidden="true">
       <span>Silicon die</span>
       <span>Substrate</span>
       <span>PCB</span>
-    </div>
-  </div>
-  <figcaption>
-    <button type="button" aria-pressed="true" hidden>
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.6"
-        aria-hidden="true"
-      >
-        <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" />
-      </svg>
-      Exploded view
-      <span class="switch" aria-hidden="true"></span>
-    </button>
-  </figcaption>
+    </span>
+  </button>
 </figure>
 <script>
   import { onPage } from '../lib/page-lifecycle';
   onPage((signal) => {
     const toggle = document.querySelector<HTMLButtonElement>('.package button');
     if (!toggle) return;
-    toggle.hidden = false;
+    toggle.disabled = false;
     toggle.addEventListener(
       'click',
       () => {
@@ -103,6 +88,13 @@ const layers = ['board', 'carrier', 'die'];
     mask-image: radial-gradient(ellipse, #000 12%, transparent 70%);
   }
   .model {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    touch-action: manipulation;
+    cursor: pointer;
     position: relative;
     aspect-ratio: 5/4;
     isolation: isolate;
@@ -164,58 +156,8 @@ const layers = ['board', 'carrier', 'die'];
   .package:has([aria-pressed='false']) :is(.callouts, .labels) {
     opacity: 0;
   }
-  figcaption {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 44px;
-    margin-top: 4px;
-  }
-  button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.875rem;
-    color: var(--soft);
-    min-height: 44px;
-    background: none;
-    border: none;
-    padding: 0 12px;
-  }
-  button[hidden] {
-    display: none;
-  }
-  button:hover {
-    color: white;
-  }
-  button svg {
-    color: var(--amber);
-  }
-  .switch {
-    display: flex;
-    align-items: center;
-    border-radius: 10px;
-    background: #444950;
-    width: 30px;
-    height: 17px;
-    padding: 3px;
-    transition: background 0.2s;
-  }
-  .switch::before {
-    content: '';
-    height: 11px;
-    width: 11px;
-    border-radius: 50%;
-    background: white;
-    transition: transform 0.2s;
-  }
-  [aria-pressed='true'] .switch {
-    background: var(--amber);
-  }
-  [aria-pressed='true'] .switch::before {
-    transform: translateX(13px);
-    background: #121418;
-  }
+  .model:disabled { cursor: default; }
+  .model:focus-visible { outline: 2px solid var(--amber); outline-offset: 5px; border-radius: 6px; }
   @media (max-width: 460px) {
     .labels span:first-child {
       right: 1.7%;
