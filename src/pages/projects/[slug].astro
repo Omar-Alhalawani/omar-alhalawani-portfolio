@@ -7,6 +7,7 @@ import OpticalLink from '../../components/OpticalLink.astro';
 import Decoder from '../../components/Decoder.astro';
 import Handheld from '../../components/Handheld.astro';
 import Arena from '../../components/Arena.astro';
+import PrototypeVideo from '../../components/PrototypeVideo.astro';
 import Gantry from '../../components/Gantry.astro';
 import Measurement from '../../components/Measurement.astro';
 import '../../styles/demos.css';
@@ -71,6 +72,14 @@ const sceneLabel: Record<string, string> = {
           <Button href="#interactive-model">
             {project.id === 'cubex' ? 'Watch the print' : 'Try the model'}
           </Button>
+          {project.id === 'robotic-car' && (
+            <a class="text-link watch-demo" href="#prototype-video">
+              <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+                <path d="M2 1 13 8 2 15Z" />
+              </svg>
+              Watch video
+            </a>
+          )}
         </div>
       </div>
       <figure class="case-art">
@@ -89,6 +98,7 @@ const sceneLabel: Record<string, string> = {
     <div class="case-content">
       <nav class="case-toc" aria-label="On this page">
         <a href="#interactive-model">{project.id === 'cubex' ? 'Print animation' : 'Interactive model'}</a>
+        {project.id === 'robotic-car' && <a href="#prototype-video">Prototype video</a>}
         <a href="#architecture">Architecture</a>
         {project.sections.map((section, index) => (
           <a href={`#section-${index + 1}`}>{section.title}</a>
@@ -116,6 +126,11 @@ const sceneLabel: Record<string, string> = {
             </p>
           </noscript>
         </section>
+        {project.id === 'robotic-car' && (
+          <section id="prototype-video" aria-labelledby="prototype-title">
+            <PrototypeVideo />
+          </section>
+        )}
         <section id="architecture">
           <h2>Architecture</h2>
           <ArchitectureDiagram project={project} />
@@ -227,8 +242,8 @@ const sceneLabel: Record<string, string> = {
               <p class="eyebrow">Primary evidence</p>
               {project.id === 'robotic-car' && (
                 <p>
-                  The stills come from the team’s demonstration video. The report and both control sketches
-                  are in the repository.
+                  The stills come from the <a href="#prototype-video">team’s demonstration video</a>. The
+                  report and both control sketches are in the repository.
                 </p>
               )}
               <a class="text-link" href={project.source} target="_blank" rel="noopener noreferrer">
@@ -300,7 +315,7 @@ const sceneLabel: Record<string, string> = {
             .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
           if (visible[0]) update(visible[0].target.id);
         },
-        { rootMargin: '-120px 0px -55% 0px' }
+        { rootMargin: '-150px 0px -50% 0px' }
       );
       sections.forEach((section) => observer.observe(section));
       return () => observer.disconnect();
@@ -308,6 +323,13 @@ const sceneLabel: Record<string, string> = {
   });
 </script>
 <style>
+  .watch-demo {
+    padding-inline: 6px;
+  }
+  .case-source p a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
   .proof {
     grid-column: 1 / -1;
     display: grid;

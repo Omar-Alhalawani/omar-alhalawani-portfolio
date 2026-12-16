@@ -218,6 +218,63 @@ try {
       'drive, steer, grip, lift, carry, tray, release, drag, camera, wall and navigation'
     );
   }
+  if (use('video')) {
+    for (const width of [1280, 390]) {
+      const p = await browser.newPage({ viewport: { width, height: 844 }, hasTouch: width < 500 });
+      const requests = [];
+      p.on('request', (r) => {
+        if (r.url().endsWith('/prototype.mp4')) requests.push(r);
+      });
+      p.on('pageerror', (e) => errors.push(e.message));
+      await p.goto(server.url + '/projects/robotic-car');
+      await p.locator('.watch-demo').click();
+      await p.waitForURL('**/robotic-car#prototype-video');
+      const player = p.locator('#prototype-video video');
+      await p.locator('.chapters button').first().waitFor();
+      assert.ok(await player.evaluate((v) => v.playsInline && v.paused && v.preload === 'none'));
+      assert.equal(requests.length, 0, 'The film should only load on user request');
+      const media = p.waitForResponse((r) => r.url().endsWith('/prototype.mp4'));
+      if (width >= 500) {
+        await p.getByRole('button', { name: 'Play the full demonstration' }).click();
+        await p.waitForFunction(() => document.querySelector('video').currentTime > 0);
+      }
+      for (const seconds of [128, 41, 81]) {
+        const jump = p.locator(`[data-seconds="${seconds}"]`);
+        if (width < 500) await jump.tap();
+        else await jump.press('Enter');
+        await p.waitForFunction(
+          (time) => {
+            const v = document.querySelector('video');
+            return v.controls && !v.paused && !v.seeking && v.currentTime > time && v.currentTime < time + 4;
+          },
+          seconds,
+          { timeout: 10000 }
+        );
+      }
+      assert.equal((await media).status(), 206);
+      await p.evaluate(() => {
+        const v = document.querySelector('video');
+        v.pause();
+        v.textTracks[0].mode = 'showing';
+        v.currentTime = 2;
+      });
+      await p.waitForFunction(() => document.querySelector('video').textTracks[0].activeCues?.length);
+      const playback = await player.evaluate((v) => ({
+        duration: Math.round(v.duration),
+        size: [v.videoWidth, v.videoHeight],
+        intro: v.textTracks[0].activeCues[0].text,
+      }));
+      assert.equal(playback.duration, 160);
+      assert.deepEqual(playback.size, [848, 480]);
+      assert.match(playback.intro, /Omar/);
+      await p.close();
+      console.log(
+        'PASS video at',
+        width,
+        'px: on-demand playback, chapter seeks, duration, resolution and captions'
+      );
+    }
+  }
   if (use('link')) {
     const p = await pageAt('lumalink', 390, true);
     const input = p.locator('#optical-message');

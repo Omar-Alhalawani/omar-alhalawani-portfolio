@@ -38,12 +38,35 @@ export function getQARuntime() {
 export const qaChromeFlags=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--in-process-gpu','--no-zygote',...(process.env.QA_PROXY_SERVER?[`--proxy-server=${process.env.QA_PROXY_SERVER}`]:[])];
 export async function launchQABrowser(){return chromium.launch({...getQARuntime(),headless:true,args:qaChromeFlags});}
 
+// Use the same byte-range playback as the deployed static MP4.
+function serveVideo(file, request, response) {
+  const size = fs.statSync(file).size;
+  const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes' };
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range || '');
+  let start = 0, end = size - 1;
+  if (range) {
+    start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    if (range[1] && range[2]) end = Math.min(end, Number(range[2]));
+    if (start > end) {
+      response.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` });
+      response.end();
+      return;
+    }
+    headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+  }
+  response.writeHead(range ? 206 : 200, { ...headers, 'Content-Length': end - start + 1 });
+  if (request.method === 'HEAD') return response.end();
+  const stream = fs.createReadStream(file, { start, end });
+  response.once('close', () => stream.destroy());
+  stream.pipe(response);
+}
+
 export async function startQAServer(directory='dist') {
   // Test one immutable production build, even if a later build updates dist.
   const snapshot=fs.mkdtempSync(path.join(os.tmpdir(),'oa-build-qa-'));
   fs.cpSync(path.resolve(directory),snapshot,{recursive:true});
   const root=snapshot;
-  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.pdf':'application/pdf','.xml':'application/xml','.woff2':'font/woff2','.txt':'text/plain'};
+  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.pdf':'application/pdf','.xml':'application/xml','.woff2':'font/woff2','.txt':'text/plain','.vtt':'text/vtt; charset=utf-8'};
   const server=http.createServer((request,response)=>{
     const pathname=decodeURIComponent(new URL(request.url,'http://qa.local').pathname);
     const requested=path.resolve(root,`.${pathname}`);
@@ -52,6 +75,7 @@ export async function startQAServer(directory='dist') {
     const status=file?200:404;
     file??=path.join(root,'404.html');
     if(!fs.existsSync(file)){response.writeHead(404);response.end('Not found');return;}
+    if (file.endsWith('.mp4')) return serveVideo(file, request, response);
     const bytes=fs.readFileSync(file);
     const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream'};
     if((request.headers['accept-encoding']||'').includes('gzip') && /\.(html|js|css|svg|xml|json)$/.test(file)) {
