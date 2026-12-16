@@ -99,11 +99,12 @@ try{
   await page.getByRole('button',{name:'Load B',exact:true}).click();await page.getByRole('button',{name:'Subtract',exact:true}).click();assert.match(await page.locator('.demo-message').textContent(),/19 \/ 0x13/);
   await page.screenshot({path:`${artifactDirectory}/fpga-model.png`});result.checks.push('Project keyboard focus; FIFO write/simultaneous/read/reset; FPGA independent capture/subtract/output');
   await page.goto(base+'/contact',{waitUntil:'networkidle'});const arcs=page.locator('.map path.arcs'), original=await arcs.getAttribute('d');
-  await page.locator('#globe-angle').focus();await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('.map svg[tabindex="0"]');await page.locator('.map svg').focus();await page.keyboard.press('ArrowRight');
   await page.waitForFunction(d=>document.querySelector('.map path.arcs').getAttribute('d')!==d,original);
-  await page.getByRole('button',{name:'Reset',exact:true}).click();
+  await page.keyboard.press('ArrowLeft');
   await page.waitForFunction(d=>document.querySelector('.map path.arcs').getAttribute('d')===d,original);
-  result.checks.push('Globe keyboard rotation and reset');
+  assert.equal(await page.locator('.map input, .map button').count(),0);
+  result.checks.push('Globe keyboard rotation in both directions; no slider or reset');
   let sends=0;
   await page.route('https://formspree.io/**',route=>{sends++;return route.fulfill({status:sends===1?200:500,contentType:'application/json',body:sends===1?'{}':'{"error":"mock"}'});});
   await page.getByRole('button',{name:'Send message'}).click();assert.equal(sends,0);
