@@ -5,6 +5,8 @@ import { place } from './places.ts';
 import { challenge } from './turnstile.ts';
 
 const questions = [
+  'Why should I hire Omar?',
+  'How do I play Fast & Furious Mode?',
   'What ASIC verification experience does Omar have?',
   'Tell me about Omar’s synchronous FIFO.',
   'What FPGA work has Omar completed?',
