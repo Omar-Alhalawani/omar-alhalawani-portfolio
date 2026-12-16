@@ -4,6 +4,9 @@ import Eyebrow from '../../components/Eyebrow.astro';
 import Button from '../../components/Button.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import OpticalLink from '../../components/OpticalLink.astro';
+import Decoder from '../../components/Decoder.astro';
+import Handheld from '../../components/Handheld.astro';
+import Arena from '../../components/Arena.astro';
 import Gantry from '../../components/Gantry.astro';
 import Measurement from '../../components/Measurement.astro';
 import '../../styles/demos.css';
@@ -22,6 +25,9 @@ const projectIndex = featuredProjects.findIndex((item) => item.id === project.id
 const previous = featuredProjects[(projectIndex + featuredProjects.length - 1) % featuredProjects.length];
 const next = featuredProjects[(projectIndex + 1) % featuredProjects.length];
 const sceneLabel: Record<string, string> = {
+  'robotic-car': 'RC chassis, servo arm and collection tray',
+  'bcd-decoder': 'Blackboard display and four switch inputs',
+  'simon-says': 'Wooden enclosure, LCD and four coloured buttons',
   fifo: 'Memory, occupancy and read/write pointers',
   'fpga-arithmetic': 'DIP switches, pushbuttons and eight output LEDs',
   emg: 'Sensor electrodes and synthetic EMG traces',
@@ -62,7 +68,9 @@ const sceneLabel: Record<string, string> = {
               {project.id === 'emg' ? 'View repository' : 'View source'}
             </Button>
           )}
-          <Button href="#interactive-model">Try the model</Button>
+          <Button href="#interactive-model">
+            {project.id === 'cubex' ? 'Watch the print' : 'Try the model'}
+          </Button>
         </div>
       </div>
       <figure class="case-art">
@@ -80,7 +88,7 @@ const sceneLabel: Record<string, string> = {
     </section>
     <div class="case-content">
       <nav class="case-toc" aria-label="On this page">
-        <a href="#interactive-model">Interactive model</a>
+        <a href="#interactive-model">{project.id === 'cubex' ? 'Print animation' : 'Interactive model'}</a>
         <a href="#architecture">Architecture</a>
         {project.sections.map((section, index) => (
           <a href={`#section-${index + 1}`}>{section.title}</a>
@@ -98,6 +106,9 @@ const sceneLabel: Record<string, string> = {
           {project.id === 'fpga-arithmetic' && <FpgaDemo client:visible />}
           {project.id === 'lumalink' && <OpticalLink />}
           {project.id === 'cubex' && <Gantry />}
+          {project.id === 'bcd-decoder' && <Decoder />}
+          {project.id === 'simon-says' && <Handheld />}
+          {project.id === 'robotic-car' && <Arena />}
           {['emg', 'mini-lysimeter'].includes(project.id) && <Measurement emg={project.id === 'emg'} />}
           <noscript>
             <p>
@@ -113,6 +124,44 @@ const sceneLabel: Record<string, string> = {
           <section class="case-section" id={`section-${index + 1}`}>
             <h2>{section.title}</h2>
             <p>{section.text}</p>
+            {project.id === 'robotic-car' && index === 2 && (
+              <div class="proof">
+                {[
+                  ['chassis', 'The converted RC car with its open rear tray and arm', 'Chassis and mounts'],
+                  ['controller', 'Four wired potentiometers beneath the Arduino Uno', 'Handheld controller'],
+                  ['transfer', 'Claw retrieving a piece of green foam over the tray', 'Collection test'],
+                ].map(([file, alt, label]) => (
+                  <figure>
+                    <img
+                      src={`/evidence/robot/${file}.webp`}
+                      width="848"
+                      height="480"
+                      alt={alt}
+                      loading="lazy"
+                    />
+                    <figcaption class="art-caption">{label}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+            {project.id === 'bcd-decoder' && index === 2 && (
+              <div class="proof">
+                {[0, 4, 8].map((n) => (
+                  <figure>
+                    <img
+                      src={`/evidence/decoder/${n}.webp`}
+                      width="656"
+                      height="384"
+                      loading="lazy"
+                      alt={`Blackboard switches set for digit ${n}, lit on the right`}
+                    />
+                    <figcaption class="art-caption">
+                      {n.toString(2).padStart(4, '0')} · Digit {n}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
             {section.points && (
               <ul>
                 {section.points.map((point) => (
@@ -176,6 +225,12 @@ const sceneLabel: Record<string, string> = {
           {project.source ? (
             <>
               <p class="eyebrow">Primary evidence</p>
+              {project.id === 'robotic-car' && (
+                <p>
+                  The stills come from the team’s demonstration video. The report and both control sketches
+                  are in the repository.
+                </p>
+              )}
               <a class="text-link" href={project.source} target="_blank" rel="noopener noreferrer">
                 Open the public repository
               </a>
@@ -220,22 +275,6 @@ const sceneLabel: Record<string, string> = {
       void import('../../lib/meter').then(({ meter }) => {
         if (!signal.aborted) meter(scope, signal);
       });
-    const gantry = document.querySelector<HTMLElement>('[data-gantry]');
-    if (gantry) {
-      const range = gantry.querySelector('input')!;
-      const update = () => {
-        const x = Number(range.value);
-        const fraction = (x - 50) * 0.445;
-        gantry.style.setProperty('--offset', fraction + '%');
-        gantry.style.setProperty('--focus-shift', fraction / 0.22 + '%');
-        gantry.style.setProperty('--position', x + '%');
-        gantry.querySelector('[data-position]')!.textContent = x + '%';
-        range.setAttribute('aria-valuetext', x + ' percent');
-      };
-      range.disabled = false;
-      range.addEventListener('input', update, { signal });
-      update();
-    }
     const nav = document.querySelector<HTMLElement>('.case-toc');
     if (nav) {
       const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
@@ -269,6 +308,21 @@ const sceneLabel: Record<string, string> = {
   });
 </script>
 <style>
+  .proof {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .proof img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+  .proof figcaption {
+    margin-top: 6px;
+  }
   .case-back {
     margin-top: 22px;
   }
@@ -347,7 +401,7 @@ const sceneLabel: Record<string, string> = {
     margin: auto;
   }
   .case-prose > section {
-    scroll-margin-top: 76px;
+    scroll-margin-top: 68px;
   }
   .case-prose h2 {
     font-size: clamp(1.7rem, 2.75vw, 2.4rem);

@@ -9,21 +9,36 @@ const results = [];
 const output = process.env.QA_OUTPUT || 'qa-artifacts';
 fs.mkdirSync(output, { recursive: true });
 try {
-  for (const route of ['/', '/about', '/resume', '/contact', '/projects/fifo']) {
+  for (const route of [
+    '/',
+    '/about',
+    '/resume',
+    '/contact',
+    '/projects/fifo',
+    '/projects/robotic-car',
+    '/projects/bcd-decoder',
+    '/projects/simon-says',
+    '/projects/cubex',
+    '/projects/lumalink',
+  ]) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(base + route, { waitUntil: 'networkidle' });
     if (route === '/') assert.equal(await page.locator('canvas,astro-island').count(), 0);
     const entries = await page.evaluate(() =>
-      performance
-        .getEntriesByType('resource')
-        .map((r) => ({
-          name: new URL(r.name).pathname,
-          type: r.initiatorType,
-          transfer: r.transferSize,
-          decoded: r.decodedBodySize,
-          duration: r.duration,
-        }))
+      performance.getEntriesByType('resource').map((r) => ({
+        name: new URL(r.name).pathname,
+        type: r.initiatorType,
+        transfer: r.transferSize,
+        decoded: r.decodedBodySize,
+        duration: r.duration,
+      }))
     );
+    if (route !== '/projects/robotic-car') {
+      assert.ok(
+        !entries.some((r) => /rover-scene/.test(r.name)),
+        'The 3D renderer belongs only on the car page'
+      );
+    }
     const sceneFiles = entries
       .filter((r) => /Scene|CanvasShell|RoundedBox|Waveform|SignalTrace|Board\./.test(r.name))
       .map((r) => r.name);

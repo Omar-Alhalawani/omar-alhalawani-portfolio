@@ -2,7 +2,7 @@ import type { SceneKind } from '../components/three/types';
 
 export interface Project {
   id:string; title:string; shortTitle:string; category:string; description:string; tags:string[];
-  source?:string; scene:SceneKind; status:string; architecture:string[];
+  source?:string; scene:SceneKind|'rover'|'simon'|'decoder'; status:string; architecture:string[];
   sections:{title:string; text:string; points?:string[]}[];
 }
 const github='https://github.com/Omar-Alhalawani/';
@@ -76,16 +76,46 @@ export const projects:Project[]=[
       {title:'Results & evidence',text:'Timestamped experiment folders and configurable CSV autosave organize captured data for researchers. These features are documented in the supplied Master Resume. The implementation is not public, so sampling and refresh rates are not presented as independently verified measurements.'},
     ],
   },
+  {
+    id:'robotic-car', title:'Wireless IoT Robotic Car & Hazard-Disposal Arm', shortTitle:'ROBOTICS', category:'EMBEDDED / ROBOTICS',
+    description:'A salvaged RC chassis carries a four-servo arm. Wi-Fi handles the drive, while a handheld controller gives the operator direct control of the claw.',
+    tags:['ESP8266','Arduino Uno','Blynk','C++'], source:github+'Wireless_IoT-Controlled_Robotic_Car',scene:'rover',status:'Team prototype · Simulated object handling',
+    architecture:['Blynk and ESP8266','L298N and steering servo','Arduino Uno and four pots','Servo linkage and claw'],
+    sections:[
+      {title:'Reworking the chassis',text:'I led a three-person team building a vehicle to collect small stand-ins for hazardous material. We kept the rear DC drive and front steering axle of an RC car. Unreliable steering led us to replace the original actuator with an HS-322HD servo on a custom wooden mount.'},
+      {title:'Two control systems',text:'Getting four arm joints to respond reliably through the phone was difficult. We kept the car on Blynk and put four potentiometers on a separate, wired Arduino Uno controller. That gave each joint a dedicated input.',points:['V0 sets the steering servo from 80° to 140°. V2 chooses reverse, stop or forward through the L298N.','A1, A2, A4 and A5 drive the base, left linkage, right linkage and claw on pins 6, 3, 5 and 9. Each reading maps 0–1023 to a 0–180° command.']},
+      {title:'The pickup test',text:'The prototype demonstration shows the claw transferring green test pieces into the plastic tray. The virtual arena uses the same control split. It approximates linkage travel, traction, clearance and grip, with no connection to the physical car.'}
+    ]
+  },
+  {
+    id:'bcd-decoder',title:'BCD to Seven-Segment Decoder',shortTitle:'DECODER',category:'DIGITAL LOGIC / FPGA',
+    description:'Four switches drive seven segments on a Blackboard FPGA. The path from a truth table to a working display runs through Karnaugh maps, Logisim and Verilog.',
+    tags:['Verilog','Logisim','Vivado','Blackboard FPGA'],source:github+'BCD-to-7Segment-Decoder',scene:'decoder',status:'Implemented on Blackboard FPGA',
+    architecture:['SW3 through SW0','Combinational Verilog','Active-low cathodes','Rightmost digit'],
+    sections:[
+      {title:'From digits to logic',text:'I wrote the required states of a through g for decimal digits 0–9, then minimized each output on a four-variable Karnaugh map. Six unused codes supplied the don’t-cares. For segment e, the entire expression reduces to z OR (x AND NOT y). A high result turns the lower-left segment off.'},
+      {title:'Checking the equations',text:'I wired the terms in Logisim and compared the logged outputs with the truth table. In Verilog, continuous assignments drive the seven cathodes directly. The four digit enables stay at 1110, so only the rightmost common anode is selected. No clock or scan counter is needed.'},
+      {title:'On the Blackboard',text:'After synthesis, implementation and bitstream generation in Vivado, I programmed the FPGA and checked all ten decimal digits with the board switches. These lab photographs show three of those checks.'}
+    ]
+  },
+  {
+    id:'simon-says',title:'Simon-Says Handheld Memory Game',shortTitle:'SIMON',category:'EMBEDDED / INTERACTION',
+    description:'A wooden handheld memory game built around four buttons, four LEDs and a piezo speaker. One Arduino sketch turns the same hardware into four ways to play.',
+    tags:['Arduino','C++','Inventor','Woodworking'], source:github+'simon-says-memory-game',scene:'simon',status:'Working handheld prototype',
+    architecture:['Buttons','Arduino game state','LEDs, LCD and speaker','EEPROM'],
+    sections:[
+      {title:'Building the enclosure',text:'I designed and fabricated the wooden case with a row of four pushbuttons under matching indicator LEDs. A removable back gives access to the Arduino, shield, wiring and LCD backpack. The display leaves both lines free for prompts, scores and lives.'},
+      {title:'One sequence, four modes',text:'The sketch adds a random step each round. Classic checks the original order. Speed starts a fresh three-second deadline for every press. Reverse reads the sequence backwards. Stealth teaches the four pitches, then removes the light cues.',points:['Yellow, green, red and blue play G3, C4, E4 and G5. Each cue lasts 300 ms.','The pause between cues starts at 390 ms and falls by 10 ms per level to a 100 ms minimum.','A wrong press or timeout costs one of three lives. The firmware still extends the sequence after a miss.']},
+      {title:'Remembering a run',text:'At game over the sketch scores the current level minus one and keeps the best score in EEPROM. The browser stores that record locally when storage is available. It shortens startup, adds immediate restart and mute controls, and follows the firmware’s tone-only feedback in Stealth.'}
+    ]
+  },
 ];
 
-export const featuredProjects=['fifo','fpga-arithmetic','lumalink','mini-lysimeter','emg','cubex'].map(id=>projects.find(p=>p.id===id)!);
+export const featuredProjects=['fifo','fpga-arithmetic','lumalink','mini-lysimeter','emg','cubex','robotic-car','bcd-decoder','simon-says'].map(id=>projects.find(p=>p.id===id)!);
 
 export interface AdditionalProject {title:string;status:string;tags:string;description:string;source?:string;}
 export const additionalProjects:AdditionalProject[] = [
   {title:'JPacman Software Engineering Team Project',status:'In progress',tags:'Java · Git · Jira · Confluence',description:'Working in a three-person Agile team through a planned six two-week sprint cycle. Contributing to requirements, work allocation, implementation, testing, and documentation for movement, collisions, scoring, and ghost behavior.'},
-  {title:'BCD to Seven-Segment Decoder',source:github+'BCD-to-7Segment-Decoder',status:'FPGA implementation',tags:'Logisim · Verilog · Vivado · Blackboard FPGA',description:'Derived a BCD truth table and minimized Boolean logic with Karnaugh maps. Simulated in Logisim and implemented a Verilog data-flow design on the Blackboard FPGA for digits 0–9. Separate from the ZedBoard arithmetic project.'},
-  {title:'Wireless IoT Robotic Car & Hazard-Disposal Arm',source:github+'Wireless_IoT-Controlled_Robotic_Car',status:'Team hardware project',tags:'Arduino Uno · ESP8266 · Blynk · C++',description:'Led a three-person Wi-Fi-controlled vehicle and manipulator project for simulated object pickup. Integrated an L298N driver, servos, custom CAD/wooden mounts, and a separate potentiometer-based arm controller.'},
   {title:'CU-MSA Volunteer Application Automation',status:'Engineering automation',tags:'Google Apps Script · Forms · Sheets · Gmail',description:'Routed applicant data to committee-specific spreadsheets while preserving role and committee preferences. Automated applicant email templates for coordinator, committee-member, and general-member paths.'},
-  {title:'Simon-Says Handheld Memory Game',source:github+'simon-says-memory-game',status:'Embedded hardware project',tags:'Arduino / C++ · Inventor · Woodworking',description:'Built a handheld memory game with multiple modes, score tracking, and audio feedback. Designed and fabricated its wooden enclosure.'},
   {title:'Verbal-Responsive Robot Dog Prototype',source:github+'verbal-responsive-robot-dog',status:'In progress',tags:'Arduino / C++ · Sensors · LCD · CAD',description:'Prototyped sensor experiments and an expressive LCD with state-based facial expressions. Voice, vision, speech, and autonomous navigation remain planned extensions.'},
 ];

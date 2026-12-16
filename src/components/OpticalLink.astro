@@ -1,5 +1,5 @@
 ---
-import { transmit } from '../lib/optical';
+import { transmit, messageLimit } from '../lib/optical';
 const sample = transmit('SOS');
 ---
 
@@ -7,7 +7,10 @@ const sample = transmit('SOS');
   <header>
     <p class="eyebrow">Optical link / Python to QNX</p>
     <h2>Send a message in light</h2>
-    <p>Type up to eight letters, digits or spaces. Watch the receiver turn pulse lengths back into text.</p>
+    <p>
+      Type up to 160 characters using letters, digits and spaces. Watch the receiver turn pulse lengths back
+      into text.
+    </p>
   </header>
   <div class="bench">
     <div class="instrument">
@@ -62,18 +65,19 @@ const sample = transmit('SOS');
     </div>
     <div class="rail">
       <form>
-        <label for="optical-message">Message</label>
-        <input
+        <label for="optical-message">
+          Message <span data-count>3 / 160</span>
+        </label>
+        <textarea
           id="optical-message"
           name="message"
-          value="SOS"
-          maxlength="8"
+          maxlength={messageLimit}
           required
-          pattern="[A-Za-z0-9 ]+"
+          rows="2"
           autocomplete="off"
           spellcheck="false"
           disabled
-        />
+        >SOS</textarea>
         <button class="button button--primary" type="submit" disabled>
           Transmit
         </button>
@@ -82,6 +86,9 @@ const sample = transmit('SOS');
         Decoded text<strong data-decoded>—</strong>
       </div>
     </div>
+  </div>
+  <div class="meter">
+    <span data-progress-line></span>
   </div>
   <div data-tape aria-hidden="true">
     {sample.map((p) => (
@@ -93,8 +100,8 @@ const sample = transmit('SOS');
   </p>
   <p class="demo-note">
     The transmitter uses one unit for a dot and two for a dash. Gaps last one, three or seven units. Playback
-    is slowed. This illustration decodes ideal pulses and skips camera processing and the optional local
-    summary.
+    preserves those ratios. Longer messages use a moving window and a steady beam during accelerated playback.
+    The receiver reads ideal pulses.
   </p>
 </div>
 <style>
@@ -136,12 +143,35 @@ const sample = transmit('SOS');
   .receiver {
     color: var(--soft);
   }
-  .rail input {
+  .rail label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  [data-count] {
+    font-size: 0.76rem;
+  }
+  .meter {
+    height: 2px;
+    background: #303840;
+    margin-top: 22px;
+  }
+  .meter span {
+    display: block;
+    background: var(--amber);
+    height: 100%;
+    width: 0;
+  }
+  .rail textarea {
+    resize: vertical;
+    max-height: 9em;
+    min-height: 3em;
+    overflow-wrap: anywhere;
     display: block;
     background: #0a0d11;
     border: 1px solid #65707c;
     color: var(--text);
-    font: 500 1.25rem var(--mono);
+    font: 500 1.02rem/1.45 var(--mono);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     border-radius: 5px;
@@ -163,16 +193,21 @@ const sample = transmit('SOS');
     margin-top: 18px;
   }
   .receiver strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    max-height: 4.8em;
+    overflow: auto;
+    line-height: 1.5;
     display: block;
     margin-top: 3px;
-    font: 500 1.5rem var(--mono);
+    font: 500 1.12rem/1.5 var(--mono);
     color: var(--read);
     letter-spacing: 0.08em;
   }
   [data-tape] {
     display: flex;
     border-bottom: 1px solid var(--line);
-    margin-block: 25px;
+    margin-block: 14px 18px;
     height: 34px;
   }
   [data-tape] :global(i[data-lit='true']) {
@@ -190,6 +225,7 @@ const sample = transmit('SOS');
   }
   .demo-message {
     overflow-wrap: anywhere;
+    min-height: 3.8em;
   }
   @media (max-width: 920px) {
     form {
@@ -201,7 +237,7 @@ const sample = transmit('SOS');
     label {
       grid-column: 1/-1;
     }
-    .rail input,
+    .rail textarea,
     .rail button {
       margin: 0;
       min-height: 50px;
@@ -210,14 +246,15 @@ const sample = transmit('SOS');
       padding-inline: 12px;
     }
     .receiver {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 14px;
       margin-top: 10px;
       padding-top: 10px;
     }
     .receiver strong {
-      font-size: 1.12rem;
+      font-size: 1rem;
+      text-align: right;
     }
   }
 </style>

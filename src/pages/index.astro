@@ -105,7 +105,7 @@ import { featuredProjects } from '../data/projects';
         All projects
       </a>
     </div>
-    <ProjectExplorer projects={featuredProjects} />
+    <ProjectExplorer projects={featuredProjects.slice(0, 6)} />
   </section>
   <section class="home-about container section" aria-labelledby="about-title">
     <figure class="home-portrait">

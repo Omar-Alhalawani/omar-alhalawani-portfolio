@@ -128,7 +128,8 @@ try {
         !(await page.evaluate(() =>
           performance
             .getEntriesByType('resource')
-            .some((r) => /panel\.|cloudflare|\/api\/ask|generativelanguage/.test(r.name)),
+            // Match the chat chunk by basename. The FPGA image is decoder-panel.webp.
+            .some((r) => /\/panel\.[^/]+\.js|cloudflare|\/api\/ask|generativelanguage/.test(r.name)),
         )),
       );
       await show(page, width === 1280);
