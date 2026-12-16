@@ -1,0 +1,157 @@
+---
+import styles from '../styles/drift.css?inline';
+const actions = [
+  ['view', 'Change camera', 'M3 7h4l2-3h6l2 3h4v12H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
+  ['recover', 'Recover vehicle', 'M4 12a8 8 0 1 1 2 6M4 5v7h7'],
+  ['pause', 'Pause', 'M9 5v14 M15 5v14'],
+  ['full', 'Fullscreen', 'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5'],
+];
+---
+
+<div class="drift" data-drift data-screen="home" role="group" aria-label="Robotic car arcade" tabindex="-1">
+  <img
+    class="dg-cover"
+    src="/studio/drift.webp"
+    alt=""
+    loading="lazy"
+    decoding="async"
+    width="1332"
+    height="876"
+  />
+  <div class="dg-home">
+    <span class="dg-kicker">
+      <i></i> Robotics arcade &nbsp; / &nbsp; 06 circuits
+    </span>
+    <h2>
+      Fast <em>&amp;</em> Furious <span>Mode</span>
+    </h2>
+    <div class="dg-intro">
+      An arcade spin on the prototype. Slide through the gates, swing the arm and bring the cargo home.
+    </div>
+    <div class="dg-start">
+      <button class="dg-main" data-go="play">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+          <path d="M1 1L13 8 1 15Z"></path>
+        </svg>{' '}
+        Play
+      </button>
+      <button data-go="practice">Free Drift</button>
+    </div>
+    <div class="dg-links">
+      <button data-go="levels">Levels</button>
+      <button data-go="bests">Bests</button>
+      <button data-go="controls">Controls</button>
+      <button data-go="settings">Settings</button>
+    </div>
+  </div>
+  <canvas
+    data-road
+    hidden
+    tabindex="-1"
+    aria-label="Drive with WASD or arrows. Space to drift, P to pause."
+  ></canvas>
+  <div class="dg-hud" hidden>
+    <div class="dg-status">
+      <div class="dg-place"></div>
+      <div class="dg-timing">
+        <b data-points>0</b> <span data-combo></span> <span data-elapsed></span>
+      </div>
+      <div class="dg-lap"></div>
+      <div class="dg-goals"></div>
+    </div>
+    <div class="dg-dial">
+      <b data-speed>0</b> <span>km/h</span>
+      <div>
+        <i></i>
+      </div>
+    </div>
+    <canvas
+      class="dg-map"
+      width="342"
+      height="232"
+      aria-label="Course map with the vehicle and the next gate"
+      role="img"
+    ></canvas>
+    <div class="dg-tip"></div>
+    <div class="dg-pad">
+      <div class="dg-steer">
+        <button data-hold="left" aria-label="Steer left">
+          ◀
+        </button>
+        <button data-hold="right" aria-label="Steer right">
+          ▶
+        </button>
+      </div>
+      <div class="dg-hand">
+        <button data-hold="aim">Aim</button>
+        <button data-hold="grab">Grab</button>
+        <button data-hold="release">Open</button>
+        <button data-hold="stow">Stow</button>
+      </div>
+      <div class="dg-pedals">
+        <button data-hold="lock">Drift</button>
+        <button data-hold="brake">Brake</button>
+        <button data-hold="gas">Go</button>
+      </div>
+    </div>
+  </div>
+  <div class="dg-pane" hidden tabindex="-1"></div>
+  <div class="dg-tools">
+    {actions.map(([action, name, path]) => (
+      <button data-go={action} aria-label={name} title={name} hidden={action !== 'full'}>
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d={path} />
+        </svg>
+      </button>
+    ))}
+  </div>
+  <div class="dg-load" role="status" hidden>
+    Preparing the circuit…
+  </div>
+</div>
+<noscript>Enable JavaScript to play Fast &amp; Furious Mode.</noscript>
+<script>
+  import { onPage } from '../lib/page-lifecycle';
+  onPage((signal) => {
+    const root = document.querySelector<HTMLElement>('[data-drift]');
+    if (!root) return;
+    let game: ReturnType<typeof import('../lib/drift/game').mount> | undefined;
+    let busy = false;
+    root.addEventListener(
+      'click',
+      async (e) => {
+        const el = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-go]') : null;
+        if (!el || busy) return;
+        if (!game) {
+          const status = root.querySelector<HTMLElement>('.dg-load')!;
+          status.hidden = false;
+          busy = true;
+          try {
+            const { mount } = await import('../lib/drift/game');
+            if (signal.aborted) return;
+            game = mount(root, signal);
+            status.hidden = true;
+          } catch {
+            status.textContent = 'Unable to load the game. Tap a menu option to retry.';
+            return;
+          } finally {
+            busy = false;
+          }
+        }
+        game.action(el.dataset.go!);
+      },
+      { signal }
+    );
+  });
+</script>
+<style is:inline set:html={styles}></style>

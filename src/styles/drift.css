@@ -1,0 +1,682 @@
+/* The game is a size container because embedded, expanded and fullscreen
+   modes can have very different dimensions at the same viewport width. */
+.drift {
+  --gold: #ffb654;
+  --teal: #62ffdb;
+  --ink: #0a1119;
+  --glass: rgb(9 16 26 / 0.85);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container: drift / size;
+  width: 100%;
+  height: clamp(475px, 48vw, 594px);
+  margin: 0 0 44px;
+  border: 1px solid #39404b;
+  border-radius: 13px;
+  background: var(--ink);
+  color: #f8fafc;
+  font: 500 0.94rem/1.47 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.drift [hidden] {
+  display: none !important;
+}
+.drift-expanded {
+  overflow: hidden;
+}
+.drift[data-wide],
+.drift:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.drift :is(button, select) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  border: 1px solid #506073;
+  border-radius: 6px;
+  background: #16212e;
+  color: #f1f5fb;
+  font: 600 0.91rem/1.15 var(--body);
+  padding: 10px 18px;
+}
+.drift button:focus-visible,
+.drift select:focus-visible,
+.drift input:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.drift button:disabled {
+  cursor: default;
+  color: #aab7c7;
+  background: #0f1620;
+  border-color: #273443;
+}
+.drift button:disabled svg {
+  opacity: 0.5;
+}
+.drift button.dg-main {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #131a22;
+}
+@media (hover: hover) {
+  .drift button:not(:disabled):hover {
+    border-color: var(--gold);
+    background: #25364b;
+  }
+  .drift button.dg-main:hover {
+    background: #ffcd87;
+  }
+}
+.drift .dg-cover {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 66%;
+  object-fit: cover;
+  object-position: 50% 63%;
+  mask-image: linear-gradient(90deg, transparent, #000 27%);
+}
+.drift:not([data-screen='home']) .dg-cover {
+  width: 100%;
+  opacity: 0.43;
+  mask-image: none;
+}
+.drift[data-screen='play'] .dg-cover {
+  display: none;
+}
+.drift .dg-home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  padding: 24px 5cqw;
+  overflow: auto;
+  background:
+    linear-gradient(90deg, #0a1119 5%, #0a1119e3 31%, transparent 57%),
+    linear-gradient(0deg, #090f19a3, transparent 31%);
+}
+.drift .dg-kicker,
+.drift .dg-place,
+.drift .dg-track small:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gold);
+  font: 500 clamp(0.68rem, 1.3cqw, 0.8rem)/1.3 var(--mono);
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+.drift .dg-kicker i {
+  width: 23px;
+  height: 12px;
+  transform: skew(-21deg);
+  background: repeating-linear-gradient(90deg, var(--gold) 0 5px, transparent 5px 8px);
+}
+.drift .dg-home h2 {
+  margin: 5cqh 0 0;
+  color: #fff;
+  font: 700 clamp(2.3rem, 6.15cqw, 6.1rem)/0.93 var(--heading);
+  letter-spacing: -0.065em;
+  transform: skew(-8deg);
+  text-shadow: 0 3px 12px #090e17a1;
+}
+.drift .dg-home h2 em {
+  color: var(--gold);
+  font-style: normal;
+}
+.drift .dg-home h2 span {
+  display: block;
+  font: 600 0.39em/1 var(--heading);
+  text-transform: uppercase;
+  letter-spacing: 0.44em;
+  margin: 12px 0 0 0.19em;
+}
+.drift .dg-intro {
+  color: #ced8e5;
+  margin: 5cqh 0;
+  width: min(38cqw, 375px);
+  font-size: clamp(0.88rem, 1.62cqw, 1.14rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.drift .dg-start,
+.drift .dg-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.drift .dg-start button {
+  font-size: 1rem;
+  min-width: 126px;
+  min-height: 49px;
+}
+.drift .dg-links {
+  display: flex;
+  margin-top: 3cqh;
+  gap: clamp(8px, 2cqw, 24px);
+}
+.drift .dg-links button {
+  font-size: 0.87rem;
+  padding: 6px 0;
+  border-color: transparent;
+  background: none;
+  color: #d3dfec;
+}
+.drift .dg-links button:hover {
+  color: var(--gold);
+  border-color: transparent;
+  background: none;
+}
+.drift .dg-tools {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  right: max(14px, env(safe-area-inset-right));
+  top: max(14px, env(safe-area-inset-top));
+}
+.drift .dg-tools button {
+  background: var(--glass);
+  min-height: 40px;
+  width: 40px;
+  padding: 0;
+}
+.drift .dg-load {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  background: var(--ink);
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 0.82rem;
+}
+.drift .dg-pane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 5cqh, 70px) 6cqw;
+  overflow: auto;
+  background: linear-gradient(105deg, #0a1119fa, #0a1119a8);
+  color: #c9d6e5;
+  outline: 0;
+  overscroll-behavior: contain;
+}
+.drift .dg-panel {
+  width: min(100%, 900px);
+  margin: auto;
+}
+.drift .dg-panel h3 {
+  font: 700 clamp(1.6rem, 4.2cqw, 3.2rem)/1.1 var(--heading);
+  letter-spacing: -0.04em;
+  color: white;
+  margin: 0 36px 12px 0;
+}
+.drift .dg-panel .dg-kicker {
+  margin-bottom: 10px;
+}
+.drift .dg-panel strong {
+  display: block;
+  color: white;
+  font-size: 1.08rem;
+  margin: 8px 0;
+}
+.drift .dg-row {
+  margin-top: 18px;
+}
+.drift .dg-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+.drift .dg-track {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 1.65cqw;
+  padding: 9px 14px;
+}
+.drift .dg-track strong {
+  font: 600 clamp(1rem, 2.2cqw, 1.24rem)/1.16 var(--heading);
+  margin: 4px 0;
+}
+.drift .dg-track small {
+  font: 400 0.76rem/1.2 var(--body);
+  color: #bcc9d8;
+}
+.drift .dg-track small:first-child {
+  font-size: 0.69rem;
+}
+.drift .dg-track:disabled small:first-child {
+  color: #acb7c4;
+}
+.drift .dg-instructions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 3cqw;
+  font-size: 0.9rem;
+}
+.drift .dg-instructions b {
+  font: 500 0.84rem/1.4 var(--mono);
+  color: var(--gold);
+  display: block;
+  margin: 14px 0 4px;
+}
+.drift .dg-settings {
+  max-width: 540px;
+}
+.drift .dg-settings label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 41px;
+  padding: 4px 0;
+  border-bottom: 1px solid #394353;
+}
+.drift .dg-settings input,
+.drift .dg-settings select {
+  margin-left: auto;
+  accent-color: var(--gold);
+}
+.drift .dg-settings output {
+  width: 45px;
+  font: 500 0.86rem var(--mono);
+  text-align: right;
+}
+.drift input[type='range'] {
+  width: 41%;
+  min-width: 72px;
+  max-width: 39cqw;
+}
+.drift input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+.drift [data-road],
+.drift .dg-hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+  display: block;
+}
+.drift:not([data-screen='play']) [data-road] {
+  pointer-events: none;
+}
+.drift[data-screen='play'] [data-road] {
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.drift .dg-hud {
+  pointer-events: none;
+  user-select: none;
+  font: 500 clamp(0.75rem, 1.38cqw, 1rem)/1.35 var(--mono);
+  text-shadow: 0 1px 3px #04080c;
+  background: linear-gradient(0deg, #060c1877, transparent 24%);
+}
+.drift .dg-status,
+.drift .dg-map,
+.drift .dg-dial,
+.drift .dg-tip {
+  position: absolute;
+  background: var(--glass);
+  border-radius: 8px;
+}
+.drift .dg-status {
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  padding: 10px 15px;
+  min-width: 19%;
+  border-left: 3px solid var(--gold);
+}
+.drift .dg-place {
+  font-size: 0.87em;
+}
+.drift .dg-timing {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.drift .dg-timing b {
+  font-size: 1.7em;
+  letter-spacing: -0.05em;
+}
+.drift [data-elapsed] {
+  margin-left: auto;
+}
+.drift [data-combo],
+.drift .dg-met {
+  color: var(--teal);
+}
+.drift .dg-urgent {
+  color: #ff876d;
+}
+.drift .dg-goals {
+  display: flex;
+  flex-direction: column;
+  color: #d8e4ee;
+  font-size: 0.94em;
+}
+.drift .dg-map {
+  right: 16px;
+  bottom: 16px;
+  width: clamp(98px, 15cqw, 190px);
+  height: auto;
+  background: #081427ad;
+}
+.drift .dg-dial {
+  left: 16px;
+  bottom: 16px;
+  padding: 4px 13px 11px;
+  letter-spacing: -0.03em;
+}
+.drift .dg-dial span {
+  font-size: 0.84em;
+  color: #d3ddea;
+}
+.drift .dg-dial b {
+  font: 700 italic clamp(1.6rem, 4.2cqw, 3.4rem)/1.2 var(--heading);
+  letter-spacing: -0.06em;
+}
+.drift .dg-dial div {
+  overflow: hidden;
+  background: #506073;
+  min-width: 89px;
+}
+.drift .dg-dial i {
+  display: block;
+  height: 4px;
+  background: var(--gold);
+  transform-origin: left;
+}
+.drift .dg-tip {
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  text-align: center;
+  width: max-content;
+  max-width: 57%;
+  font-size: 0.95em;
+}
+.drift .dg-chain {
+  color: var(--teal);
+  font-size: 1.12em;
+}
+.drift .dg-pad {
+  display: none;
+}
+.drift[data-touch] .dg-pad {
+  display: block;
+}
+.drift .dg-pad > div {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+  bottom: max(env(safe-area-inset-bottom), 14px);
+}
+.drift .dg-steer {
+  left: max(env(safe-area-inset-left), 14px);
+}
+.drift .dg-pedals {
+  right: max(env(safe-area-inset-right), 14px);
+}
+.drift .dg-pad .dg-hand {
+  right: max(env(safe-area-inset-right), 14px);
+  bottom: calc(max(env(safe-area-inset-bottom), 14px) + 69px);
+}
+.drift .dg-pad button {
+  touch-action: none;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-touch-callout: none;
+  min-height: 62px;
+  padding: 4px;
+  width: clamp(56px, 8.5cqw, 88px);
+  background: #0b1725db;
+  border: 1px solid #d3dcea98;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+.drift .dg-pad .dg-hand button {
+  min-height: 43px;
+  width: clamp(46px, 6.6cqw, 70px);
+  font-size: 0.74rem;
+}
+.drift .dg-pad [data-hold='gas'] {
+  background: #21705feb;
+}
+.drift .dg-pad [data-hold='lock'] {
+  color: var(--gold);
+}
+.drift .dg-pad button[data-down] {
+  color: var(--ink);
+  background: var(--gold);
+  border-color: white;
+}
+.drift[data-touch] .dg-dial {
+  bottom: 92px;
+  left: max(env(safe-area-inset-left), 14px);
+}
+.drift[data-touch] .dg-dial b {
+  font-size: 1.55em;
+}
+.drift[data-touch] .dg-map {
+  top: 65px;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: auto;
+  width: 110px;
+}
+.drift[data-touch] .dg-tip {
+  max-width: 37%;
+  font-size: 0.82em;
+}
+@media (max-width: 740px) {
+  .drift {
+    height: clamp(530px, 76svh, 650px);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .drift {
+    height: max(328px, 89svh);
+  }
+}
+@container drift (max-width:700px) {
+  .drift .dg-cover {
+    width: 100%;
+    height: 52%;
+    mask-image: linear-gradient(0deg, transparent, black 26%);
+    object-position: 50% 63%;
+  }
+  .drift .dg-home {
+    justify-content: flex-end;
+    justify-content: unsafe flex-end;
+    background: linear-gradient(0deg, var(--ink) 41%, transparent 65%);
+    padding: 18px 6cqw;
+  }
+  .drift .dg-home h2 {
+    font-size: clamp(2rem, 10.3cqw, 3.15rem);
+    margin: 2.6cqh 0 0;
+  }
+  .drift .dg-home h2 span {
+    margin-top: 6px;
+  }
+  .drift .dg-intro {
+    width: 100%;
+    margin: 2.5cqh 0;
+    font-size: 0.88rem;
+  }
+  .drift .dg-kicker {
+    font-size: 0.675rem;
+    letter-spacing: 0.035em;
+    text-shadow: 0 1px 2px black;
+  }
+  .drift .dg-links {
+    width: 100%;
+    justify-content: space-between;
+    margin: 1.2cqh 0 0;
+    gap: 3px;
+    max-width: 350px;
+  }
+  .drift .dg-links button {
+    font-size: 0.79rem;
+  }
+  .drift .dg-start button {
+    min-width: 0;
+    min-height: 46px;
+    padding-inline: 20px;
+  }
+  .drift .dg-grid,
+  .drift .dg-instructions {
+    grid-template-columns: 1fr;
+  }
+  .drift .dg-track {
+    gap: 14px;
+    padding: 8px;
+  }
+  .drift .dg-track svg {
+    width: 19%;
+    height: 46px;
+  }
+  .drift .dg-pane {
+    font-size: 0.86rem;
+  }
+  .drift .dg-status {
+    left: 7px;
+    top: 7px;
+    padding: 6px 8px;
+    max-width: 56%;
+  }
+  .drift .dg-hud {
+    font-size: 0.69rem;
+  }
+  .drift .dg-timing {
+    gap: 5px;
+  }
+  .drift .dg-tools {
+    right: 7px;
+    top: 7px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+  .drift .dg-tools [data-go='full'] {
+    grid-column: 2;
+  }
+  .drift .dg-map,
+  .drift[data-touch] .dg-map {
+    width: 83px;
+    top: 103px;
+    right: 7px;
+    bottom: auto;
+  }
+  .drift .dg-dial,
+  .drift[data-touch] .dg-dial {
+    bottom: 9px;
+    left: 8px;
+    padding: 4px 7px;
+  }
+  .drift .dg-dial div {
+    min-width: 60px;
+  }
+  .drift .dg-tip {
+    bottom: 9px;
+    left: 64%;
+    padding: 6px 7px;
+    font-size: 1em;
+  }
+  .drift[data-touch] .dg-tip {
+    bottom: 131px;
+    max-width: 94%;
+    left: 50%;
+    font-size: 0.93em;
+  }
+  .drift[data-touch] .dg-dial {
+    bottom: 76px;
+  }
+  .drift .dg-steer {
+    left: 6px;
+  }
+  .drift .dg-pedals,
+  .drift .dg-pad .dg-hand {
+    right: 6px;
+  }
+  .drift .dg-pad button {
+    width: clamp(44px, 16.6cqw, 66px);
+    min-height: 55px;
+    font-size: 0.76rem;
+  }
+  .drift .dg-pad .dg-hand {
+    bottom: 76px;
+  }
+  .drift .dg-pad .dg-hand button {
+    width: clamp(40px, 12.8cqw, 56px);
+    font-size: 0.71rem;
+  }
+}
+@container drift (max-height:435px) {
+  .drift .dg-cover {
+    width: 62%;
+    height: 100%;
+    mask-image: linear-gradient(90deg, transparent, black 26%);
+  }
+  .drift .dg-home {
+    background: linear-gradient(90deg, #0a1119 10%, #0a1119ef 33%, transparent 62%);
+    justify-content: center;
+    padding: 6px 5cqw;
+  }
+  .drift .dg-home h2 {
+    font-size: min(7cqw, 15cqh);
+    margin: 4cqh 0 0;
+  }
+  .drift .dg-intro {
+    width: 44%;
+    margin: 3cqh 0;
+    font-size: 0.8rem;
+  }
+  .drift .dg-links {
+    margin-top: 1cqh;
+    width: min(45cqw, 290px);
+  }
+  .drift .dg-status {
+    padding: 5px 9px;
+  }
+  .drift .dg-map,
+  .drift[data-touch] .dg-map {
+    width: 90px;
+  }
+  .drift .dg-hud {
+    font-size: 0.7rem;
+  }
+  .drift .dg-tip,
+  .drift[data-touch] .dg-tip {
+    bottom: 12px;
+    left: 46%;
+    max-width: 34%;
+    font-size: 0.93em;
+  }
+  .drift .dg-dial {
+    padding: 3px 8px;
+  }
+  .drift .dg-dial b {
+    font-size: 1.45em;
+  }
+}

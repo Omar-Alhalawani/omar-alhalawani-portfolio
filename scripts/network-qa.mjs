@@ -33,7 +33,9 @@ try {
         duration: r.duration,
       }))
     );
+    assert.ok(!entries.some((r) => /\/(game|render|effects)\.[^/]+\.js$/.test(r.name)), 'Arcade stays opt-in');
     if (route !== '/projects/robotic-car') {
+      assert.ok(!entries.some((r) => /DriftGame|drift\.webp/.test(r.name)), 'No arcade on unrelated pages');
       assert.ok(
         !entries.some((r) => /rover-scene/.test(r.name)),
         'The 3D renderer belongs only on the car page'

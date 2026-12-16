@@ -26,9 +26,9 @@
     launcher.hidden = false;
     // Move clear of controls and footer links as they enter the launcher's corner.
     const obstacles = document.querySelectorAll(
-      'main :is(a:not(.resume-preview,.project-card),.project-card h3,button,input,textarea,select,summary,video),footer a',
+      'main :is(a:not(.resume-preview,.project-card),.project-card h3,button,input,textarea,select,summary,video,[data-drift]),footer a',
     );
-    const video = document.querySelector('main video');
+    const media = document.querySelectorAll('main video, main [data-drift]');
     let observer: IntersectionObserver;
     let inset = 16;
     const nearby = new Set<Element>();
@@ -42,8 +42,8 @@
       // On a small screen a stack of form fields can fill the entire corner.
       const lift = innerHeight - inset - bottom;
       // Leave the title and controls clear when a small screen has no spare corner.
-      const overVideo = lift > 0 && video !== null && nearby.has(video);
-      launcher.toggleAttribute('data-crowded', bottom < 130 || overVideo);
+      const overMedia = lift > 0 && [...media].some((node) => nearby.has(node));
+      launcher.toggleAttribute('data-crowded', bottom < 130 || overMedia);
       launcher.style.setProperty('--lift', lift + 'px');
     }
     function watch() {

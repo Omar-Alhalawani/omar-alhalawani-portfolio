@@ -6,6 +6,7 @@ import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import OpticalLink from '../../components/OpticalLink.astro';
 import Decoder from '../../components/Decoder.astro';
 import Handheld from '../../components/Handheld.astro';
+import DriftGame from '../../components/DriftGame.astro';
 import Arena from '../../components/Arena.astro';
 import PrototypeVideo from '../../components/PrototypeVideo.astro';
 import Gantry from '../../components/Gantry.astro';
@@ -97,8 +98,15 @@ const sceneLabel: Record<string, string> = {
     </section>
     <div class="case-content">
       <nav class="case-toc" aria-label="On this page">
-        <a href="#interactive-model">{project.id === 'cubex' ? 'Print animation' : 'Interactive model'}</a>
+        <a href="#interactive-model">
+          {project.id === 'cubex'
+            ? 'Print animation'
+            : project.id === 'robotic-car'
+              ? 'Engineering simulator'
+              : 'Interactive model'}
+        </a>
         {project.id === 'robotic-car' && <a href="#prototype-video">Prototype video</a>}
+        {project.id === 'robotic-car' && <a href="#fast-furious">Fast &amp; Furious Mode</a>}
         <a href="#architecture">Architecture</a>
         {project.sections.map((section, index) => (
           <a href={`#section-${index + 1}`}>{section.title}</a>
@@ -129,6 +137,11 @@ const sceneLabel: Record<string, string> = {
         {project.id === 'robotic-car' && (
           <section id="prototype-video" aria-labelledby="prototype-title">
             <PrototypeVideo />
+          </section>
+        )}
+        {project.id === 'robotic-car' && (
+          <section id="fast-furious" aria-label="Fast & Furious Mode">
+            <DriftGame />
           </section>
         )}
         <section id="architecture">
