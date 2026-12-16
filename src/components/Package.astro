@@ -84,23 +84,13 @@ const layers = ['board', 'carrier', 'die'];
     position: relative;
     isolation: isolate;
   }
-  .package::before,
-  .package::after {
+  .package::before {
     content: '';
     position: absolute;
-    inset: -24% -25%;
+    inset: -5% -10%;
     z-index: -1;
-  }
-  .package::before {
-    background:
-      radial-gradient(ellipse at 56% 44%, #3040546b, transparent 61%),
-      radial-gradient(ellipse at 48% 65%, #b96b242b, transparent 48%);
-  }
-  .package::after {
-    background-image:
-      linear-gradient(#bcd5ff0e 1px, transparent 1px), linear-gradient(90deg, #bcd5ff0e 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse, #000 12%, transparent 70%);
+    pointer-events: none;
+    background: radial-gradient(ellipse at 51% 48%, #333b426b, transparent 67%);
   }
   .model {
     position: relative;
@@ -134,8 +124,8 @@ const layers = ['board', 'carrier', 'die'];
   .labels {
     font: 400 clamp(0.75rem, 1vw, 0.875rem) var(--mono);
     color: #e0e4ea;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    text-transform: none;
   }
   .labels span {
     position: absolute;
