@@ -223,7 +223,7 @@
   .desktop-nav a.active {
     color: white;
   }
-  .desktop-nav a.active:not(.nav-contact)::after {
+  .desktop-nav a.active::after {
     content: '';
     height: 2px;
     position: absolute;
