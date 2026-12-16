@@ -61,6 +61,8 @@ for (const [topic, text] of Object.entries({
   projects: 'compare all projects',
   research: 'instrumentation',
   teaching: 'teaching',
+  drift: 'Fast & Furious Mode',
+  profile: 'scholarships and leadership',
 })) {
   test('Topic selection — ' + text, () => assert.ok(selectTopics([user(text)]).includes(topic)));
 }
@@ -79,6 +81,38 @@ test('Narrow facts, broad topics, follow-ups, identity and boundaries', () => {
   assert.match(instructions([user('CubeX')]), /pending/);
   for (const id of ids) assert.match(place(id)!.href, /^\/(?!\/)/);
   assert.equal(place('__proto__'), undefined);
+});
+test('Game facts, controls, direct destination and follow-ups', () => {
+  for (const q of ['How do I drift?', 'Midnight Circuit', 'How do I play the game?', 'fullscreen', 'Fast and Furious Mode']) {
+    assert.ok(selectTopics([user(q)]).includes('drift'));
+    assert.match(instructions([user(q)]), /Drift Academy/);
+  }
+  const facts = instructions([user('Fast & Furious Mode'), bot('Try Drift Academy'), user('How do I grab a cube?')]);
+  assert.match(facts, /E stows held cargo/);
+  assert.match(facts, /135 seconds/);
+  assert.match(facts, /No real hardware connection/);
+  assert.equal(place('game-drift')?.href, '/projects/robotic-car#fast-furious');
+});
+test('Public profile includes recognition, training and involvement', () => {
+  for (const q of ['Who is Omar?', 'What awards has he received?', 'Doulos training', 'Which languages does he speak?']) {
+    const facts = instructions([user(q)]);
+    assert.match(facts, /Ontario Professional Engineers Scholarship/);
+    assert.match(facts, /Doulos Comprehensive SystemVerilog/);
+    assert.match(facts, /Planetary Robotics Team/);
+  }
+});
+test('Recruiter questions receive concrete role-specific hiring evidence', () => {
+  for (const q of ['Why should I hire Omar?', 'What makes him a good candidate for ASIC verification?', 'What would he bring to our team?', 'What sets Omar apart?', 'Is Omar a good fit for embedded systems?']) {
+    assert.ok(selectTopics([user(q)]).includes('hiring'), q);
+    const system = instructions([user(q)]);
+    assert.match(system, /evidence-based advocate/);
+    assert.match(system, /self-checking pyuvm\/cocotb testbenches/);
+    assert.match(system, /queue-scoreboard checks/);
+    assert.match(system, /150\+ ECOR 1031 students/);
+    assert.match(system, /Avoid generic praise/);
+  }
+  assert.match(instructions([user('Why should I hire Omar?'), bot('His verification experience.'), user('Can you give an example?')]), /Industrial relevance/);
+  assert.doesNotMatch(instructions([user('How do I drift?')]), /Industrial relevance/);
 });
 test('Sensitive or adversarial questions get bounded replies', () => {
   for (const q of [

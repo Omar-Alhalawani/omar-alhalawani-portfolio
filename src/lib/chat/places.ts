@@ -10,6 +10,7 @@ const destinations = {
   'project-emg': ['BioCARE EMG', '/projects/emg'],
   'project-lysimeter': ['Mini-lysimeter', '/projects/mini-lysimeter'],
   'project-cubex': ['CubeX rebuild', '/projects/cubex'],
+  'game-drift': ['Play Fast & Furious Mode', '/projects/robotic-car#fast-furious'],
   'project-rover': ['Robotic car and arm', '/projects/robotic-car'],
   'project-decoder': ['BCD decoder', '/projects/bcd-decoder'],
   'project-simon': ['Simon-Says', '/projects/simon-says'],
