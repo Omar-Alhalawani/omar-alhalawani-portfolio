@@ -42,6 +42,8 @@ try {
   await page.mouse.up();
   await page.waitForFunction(d => document.querySelector('.map path.arcs').getAttribute('d') !== d, original);
   assert.equal(await page.locator('.map input, .map button').count(), 0);
+  assert.equal(await surface.evaluate(el => document.activeElement === el), false, 'Dragging must not focus the globe');
+  assert.equal(await surface.evaluate(el => getComputedStyle(el).userSelect), 'none');
   const afterDrag = await surface.locator('.arcs').getAttribute('d');
   await surface.click({ position: { x: rect.width * .75, y: rect.height / 2 } });
   await page.waitForFunction(d => document.querySelector('.map path.arcs').getAttribute('d') !== d, afterDrag);
