@@ -10,6 +10,10 @@ import ProjectExplorer from '../components/ProjectExplorer.astro';
 import { site } from '../data/site';
 import { experience } from '../data/experience';
 import { featuredProjects } from '../data/projects';
+
+const homeProjects = ['fifo', 'fpga-arithmetic', 'lumalink', 'robotic-car', 'simon-says', 'cubex'].flatMap((id) =>
+  featuredProjects.filter((project) => project.id === id)
+);
 ---
 
 <SiteLayout>
@@ -105,7 +109,7 @@ import { featuredProjects } from '../data/projects';
         All projects
       </a>
     </div>
-    <ProjectExplorer projects={featuredProjects.slice(0, 6)} />
+    <ProjectExplorer projects={homeProjects} />
   </section>
   <section class="home-about container section" aria-labelledby="about-title">
     <figure class="home-portrait">
