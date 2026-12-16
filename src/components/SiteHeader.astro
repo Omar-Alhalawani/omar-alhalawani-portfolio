@@ -9,10 +9,8 @@ const active = (href: string) => (href === '/' ? path === '/' : path === href ||
 </a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="/" aria-label="OA. Omar Alhalawani home">
-      <span class="brand-mark">
-        OA<span class="brand-dot">.</span>
-      </span>{' '}
+    <a class="brand" href="/" aria-label="Omar Alhalawani home">
+      
       <span class="brand-label">Omar Alhalawani</span>
     </a>
     <nav class="desktop-nav" aria-label="Main navigation">
@@ -22,21 +20,8 @@ const active = (href: string) => (href === '/' ? path === '/' : path === href ||
           class:list={[{ active: active(href) }, { 'nav-contact': href === '/contact' }]}
           aria-current={active(href) ? 'page' : undefined}
         >
-          {href === '/contact' && (
-            <svg
-              width="17"
-              height="17"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <rect x="2" y="4.5" width="20" height="15" rx="2.5" />
-              <path d="m3 6 9 7 9-7" />
-            </svg>
-          )}
-          {label}
+          
+          {href === '/projects' ? 'Work' : href === '/resume' ? 'Résumé' : label}
         </a>
       ))}
     </nav>
@@ -51,21 +36,8 @@ const active = (href: string) => (href === '/' ? path === '/' : path === href ||
       <nav aria-label="Mobile navigation">
         {navigation.map(({ href, label }) => (
           <a href={href} aria-current={active(href) ? 'page' : undefined}>
-            {href === '/contact' && (
-              <svg
-                width="17"
-                height="17"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <rect x="2" y="4.5" width="20" height="15" rx="2.5" />
-                <path d="m3 6 9 7 9-7" />
-              </svg>
-            )}
-            {label}
+            
+            {href === '/projects' ? 'Work' : href === '/resume' ? 'Résumé' : label}
           </a>
         ))}
       </nav>
