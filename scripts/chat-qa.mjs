@@ -108,7 +108,8 @@ async function checkGeometry(page) {
         }) &&
         document.documentElement.scrollWidth <= innerWidth &&
         d.querySelector('.chat-body').scrollWidth <= d.clientWidth &&
-        getComputedStyle(document.documentElement).overflow === 'hidden'
+        getComputedStyle(document.documentElement).overflow !== 'hidden' &&
+        !d.matches(':modal') && !document.querySelector('main').inert
       );
     }),
     page.url(),
@@ -141,6 +142,18 @@ try {
       assert.ok(await page.locator('.chat-form button').isDisabled());
       await checkGeometry(page);
       if (path === '/') {
+        await page.evaluate(() => window.scrollTo(0, 160));
+        await page.waitForFunction(() => window.scrollY > 0);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        if (width === 1440) {
+          await page.mouse.move(100, 300);
+          await page.mouse.wheel(0, 350);
+          await page.waitForFunction(() => window.scrollY > 0);
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.getByLabel('Expand chat').click();
+          await checkGeometry(page);
+          await page.getByLabel('Restore chat size').click();
+        }
         await page.screenshot({ path: out + '/chat-' + width + '.jpg', quality: 85 });
         if ([390, 1440].includes(width)) {
           await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
@@ -245,6 +258,13 @@ try {
       });
       await page.locator('.chat-starters button').first().click();
       await page.locator('.chat-answer').filter({ hasText: 'Partial response' }).waitFor();
+      await page.locator('.desktop-nav a[href="/projects"]').click();
+      await page.waitForURL('**/projects');
+      await page.waitForSelector('#omar-chat[open]');
+      await page.getByLabel('Minimize chat').click();
+      await show(page);
+      assert.equal(await page.locator('.chat-answer').textContent(), 'Partial response');
+      assert.ok(await page.getByLabel('Stop response').isVisible());
       await page.getByLabel('Stop response').click();
       await page.locator('.chat-notice').filter({ hasText: 'stopped' }).waitFor();
       assert.equal(await page.locator('.chat-answer').textContent(), 'Partial response');
@@ -270,6 +290,9 @@ try {
         await page.waitForURL(server.url + '/');
         await page.goForward();
         await page.waitForURL('**/projects/fifo');
+        await page.waitForSelector('#omar-chat[open]');
+        assert.equal(await page.locator('.chat-answer').count(), 1);
+        await page.getByLabel('Minimize chat').click();
         await show(page);
         assert.equal(await page.locator('.chat-answer').count(), 1);
         assert.equal(counts.get, 1);

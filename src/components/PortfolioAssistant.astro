@@ -1,3 +1,4 @@
+<div transition:persist="portfolio-assistant" transition:animate="none">
 <button id="ask-omar" aria-expanded="false" aria-controls="omar-chat" aria-haspopup="dialog" hidden>
   <svg
     width="23"
@@ -15,7 +16,8 @@
   </svg>
   <span>Ask about Omar</span>
 </button>
-<dialog id="omar-chat" aria-labelledby="ask-title"></dialog>
+<dialog id="omar-chat" aria-labelledby="ask-title" aria-modal="false"></dialog>
+</div>
 <script>
   import { onPage } from '../lib/page-lifecycle';
   onPage((signal) => {
@@ -71,12 +73,13 @@
       { signal, passive: true },
     );
     window.addEventListener('resize', watch, { signal });
+    panel.addEventListener('close', position, { signal });
     launcher.addEventListener(
       'click',
       async () => {
         try {
           const { open } = await import('../lib/chat/panel');
-          if (!signal.aborted) open(panel, launcher, signal);
+          if (!signal.aborted) open(panel, launcher);
         } catch {
           launcher.querySelector('span')!.textContent = 'Retry chat';
         }
@@ -116,9 +119,6 @@
   #ask-omar[data-crowded],
   #ask-omar[aria-expanded='true'] {
     visibility: hidden;
-  }
-  html:has(#omar-chat[open]) {
-    overflow: hidden;
   }
   @media (max-width: 560px) {
     #ask-omar:not([hidden]) {

@@ -1,6 +1,6 @@
 # Omar’s Portfolio Assistant
 
-The static Astro pages share a small launcher. Opening the dialog imports its controller, template and CSS, then checks GET /api/ask. The public status reports whether required configuration is present and the model is allowed. It cannot verify the model entitlement or Turnstile registration. A successful check is reused across Astro navigation. Cloudflare loads on the first submission. There is no chat React island, animation loop, database, analytics call or paid fallback.
+The static Astro pages share a small launcher. Opening the dialog imports its controller, template and CSS, then checks GET /api/ask. The public status reports whether required configuration is present and the model is allowed. It cannot verify the model entitlement or Turnstile registration. A successful check is reused across Astro navigation. The non-modal assistant persists across client-side page swaps; the page and conversation scroll independently. Minimize or Escape hides the panel without cancelling generation, and Expand toggles a larger view. The Stop response control still aborts generation. Reloading the document clears the tab-only session. Cloudflare loads on the first submission. There is no chat React island, animation loop, database, analytics call or paid fallback.
 
 See [chatbot attribution](chatbot-attribution.md) for the source mapping to Omar Ibrahim’s implementation.
 

@@ -29,8 +29,8 @@ import { featuredProjects } from '../data/projects';
           <br /> and Embedded Systems
         </p>
         <p class="hero-description">
-          I worked on ASIC verification methodology at Ciena. At Carleton, I study Computer Systems
-          Engineering and build RTL, embedded, and instrumentation projects.
+          Computer Systems Engineering student at Carleton University, with industry experience in ASIC
+          verification methodology at Ciena.
         </p>
         <div class="actions">
           <Button href="/projects" variant="primary">
@@ -45,9 +45,9 @@ import { featuredProjects } from '../data/projects';
             >
               {[2, 12].flatMap((x) => [2, 12].map((y) => <rect {x} {y} width="6" height="6" rx="1" />))}
             </svg>
-            View projects
+            Explore my work
           </Button>
-          <Button href="/resume">
+          <Button href={site.resume} download>
             <svg
               viewBox="0 0 20 20"
               fill="none"
@@ -59,11 +59,12 @@ import { featuredProjects } from '../data/projects';
             >
               <path d="M4 1.5h8l4 4v13H4zM11 2v5h5M7 10h6m-6 4h6" />
             </svg>
-            Resume
+            Download résumé
           </Button>
-          <Button href={site.github} variant="text" external>
-            GitHub
-          </Button>
+        </div>
+        <div class="hero-socials" aria-label="Professional links">
+          <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
         <p class="location">
           <svg
@@ -80,6 +81,7 @@ import { featuredProjects } from '../data/projects';
           </svg>
           Ottawa, Canada <span>·</span> Carleton University
         </p>
+        <p class="hero-availability">Interested in Fall 2027 co-op opportunities</p>
       </div>
       <Package />
     </section>
@@ -197,8 +199,34 @@ import { featuredProjects } from '../data/projects';
     margin-block: 18px 30px;
     color: #b4bdc6;
   }
+  .hero-socials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    margin-top: 12px;
+    color: var(--soft);
+    font-size: 0.875rem;
+  }
+  .hero-socials a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 5px;
+  }
+  .hero-socials a:hover, .hero-socials a:focus-visible {
+    color: var(--amber);
+  }
+  .hero-socials span {
+    color: var(--amber);
+  }
+  .hero-availability {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-top: 8px;
+  }
   .location {
-    margin-top: 28px;
+    margin-top: 12px;
     font-size: 0.875rem;
     color: var(--muted);
   }
