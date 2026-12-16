@@ -15,6 +15,7 @@
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint .",
     "test": "node --test tests/*.test.ts",
+    "qa:drift": "node scripts/drift-qa.mjs",
     "qa:chat": "node scripts/chat-qa.mjs",
     "qa:browser": "node scripts/browser-qa.mjs",
     "qa:static": "node scripts/static-qa.mjs",
