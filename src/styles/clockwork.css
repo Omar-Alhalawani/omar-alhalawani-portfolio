@@ -52,3 +52,9 @@ body .site-footer { padding-top:32px; }
 }
 @media(max-width:900px){:root{--header:64px;}}
 @media(max-width:620px){.site-header .brand-label{font-size:1.24rem;}.site-footer .brand-label{font-size:1.24rem;}}
+
+/* Preserve contrast and focus across the light/dark gallery boundary. */
+body.gallery-paper .site-footer .footer-links a:hover { color:#a73626; }
+.site-header .desktop-nav a:focus-visible,.site-header .brand:focus-visible,.site-header .mobile-nav :focus-visible { outline-color:#a73626; }
+body.gallery-paper main .form-status[data-state='success'] { color:#26583c; }
+body.gallery-paper .hardware-stage { color-scheme:dark; }
