@@ -1,6 +1,5 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import Eyebrow from '../../components/Eyebrow.astro';
 import ProjectExplorer from '../../components/ProjectExplorer.astro';
 import Button from '../../components/Button.astro';
 import { featuredProjects, additionalProjects } from '../../data/projects';
@@ -12,11 +11,9 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
 >
   <div class="container">
     <section class="page-intro">
-      <Eyebrow>Engineering projects</Eyebrow>
       <h1>Projects</h1>
       <p class="lead">
-        RTL, FPGA, real-time communication, instrumentation, and mechanical hardware. Select a project to
-        explore its architecture and implementation.
+        From digital logic and verification to real-time communication and instrumentation. Explore the designs, implementation decisions and evidence behind each project.
       </p>
     </section>
     <section class="projects-body" aria-label="Project case studies">
@@ -24,12 +21,11 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
       <ProjectExplorer projects={featuredProjects} />
     </section>
     <section class="additional-projects" aria-labelledby="additional-title">
-      <Eyebrow>Software, embedded hardware & automation</Eyebrow>
-      <h2 id="additional-title">Additional Projects</h2>
+      <h2 id="additional-title">More projects</h2>
       <div>
         {additionalProjects.map((project) => (
           <article>
-            <p class="eyebrow">{project.status}</p>
+            <p class="art-caption project-status">{project.status}</p>
             <h3>{project.title}</h3>
             <p>{project.description}</p>
             <p class="art-caption">{project.tags}</p>
@@ -49,7 +45,6 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
     </section>
     <section class="cta-band">
       <div>
-        <Eyebrow>Read the implementation</Eyebrow>
         <h2>Code & documentation</h2>
         <p>
           Public repositories are linked where available.
@@ -86,7 +81,7 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
     border-top: 1px solid var(--line);
     padding-block: 32px;
   }
-  .additional-projects article > .eyebrow {
+  .additional-projects article > .project-status {
     font-size: 0.8rem;
     margin-bottom: 14px;
   }
@@ -94,7 +89,7 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
     font-size: 25px;
     margin-bottom: 18px;
   }
-  .additional-projects article > p:not(.eyebrow) {
+  .additional-projects article > p:not(.project-status) {
     font-size: 1rem;
     line-height: 1.9;
     margin-top: 18px;
