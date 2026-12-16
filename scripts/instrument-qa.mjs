@@ -68,6 +68,17 @@ try {
       await step.tap();
       assert.equal((await state()).count, 7);
       assert.equal((await state()).output, 161);
+      const words = model.locator('.flight');
+      assert.deepEqual(await words.allTextContents(), ['A7', 'A1']);
+      assert.deepEqual(
+        await words.evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).animationName)),
+        ['write-word', 'read-word']
+      );
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      assert.ok(
+        await words.evaluateAll((nodes) => nodes.every((n) => getComputedStyle(n).animationName === 'none'))
+      );
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
       await btn('Reset + clock').tap();
       const cell = page.getByRole('button', { name: /^Slot 1\b/ });
       await center(cell);
@@ -152,7 +163,9 @@ try {
       assert.deepEqual(outcome, [true, 0], id + ' at ' + width + 'x' + height);
     }
     await page.setViewportSize(oldSize);
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    );
     console.log('PASS', id, 'touch, WebGL disabled, 10 layouts');
   }
   await page.goto(server.url);

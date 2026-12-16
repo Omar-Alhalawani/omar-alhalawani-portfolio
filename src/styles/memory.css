@@ -39,9 +39,7 @@
   padding: 0;
   background: linear-gradient(#0b12192b, #01070d30);
   border: none;
-  transition:
-    box-shadow 0.22s,
-    background-color 0.22s;
+  transition: background-color 0.17s;
   color: #c5cdd5;
   user-select: none;
 }
@@ -133,8 +131,7 @@
 }
 @keyframes write-word {
   0% {
-    left: 14%;
-    top: -3%;
+    transform: var(--port);
     opacity: 0;
   }
   18%,
@@ -154,8 +151,7 @@
     opacity: 1;
   }
   100% {
-    left: 87%;
-    top: 102%;
+    transform: var(--port);
     opacity: 0;
   }
 }

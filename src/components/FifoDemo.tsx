@@ -42,11 +42,21 @@ function Word({ address, word, read = false }: { address: number; word: number; 
   const angle = (11 * Math.PI) / 180;
   const left = 50 + (100 * (x * Math.cos(angle) + y * Math.sin(angle))) / 11.4;
   const top = 50 - (100 * ((y * Math.cos(angle) - x * Math.sin(angle)) * 0.829 + 0.24)) / 7;
+  // Compositor-only travel. Express the port offset in units of the
+  // moving word's own width (10%) and height (12%) to avoid layout reads.
+  const dx = ((read ? 87 : 14) - left) / 0.1;
+  const dy = ((read ? 102 : -3) - top) / 0.12;
   return (
     <span
       aria-hidden="true"
       className={read ? 'flight departing' : 'flight'}
-      style={{ left: left + '%', top: top + '%' }}
+      style={
+        {
+          left: left + '%',
+          top: top + '%',
+          '--port': 'translate(' + (dx - 50) + '%, ' + (dy - 50) + '%)',
+        } as CSSProperties
+      }
     >
       {hex(word)}
     </span>
