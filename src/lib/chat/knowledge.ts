@@ -99,11 +99,12 @@ export function recommendedLinks(turns: Turn[]): PlaceID[] {
   if (/\bciena\b|asic verification|verification experience/.test(q)) add('experience-ciena');
   if (!selected.length && /\bfpga\b/.test(q)) add('project-fpga', 'project-decoder');
   if (!selected.length && /robotic car|robot arm|\bcar\b|gripper|claw|blynk|esp8266/.test(q)) add('project-rover');
-  if (!selected.length && current.includes('projects')) add('projects');
+  const followUp = /\b(?:it|that|this|there|those|more|example)\b/.test(q);
+  if (!selected.length && current.includes('projects') && !followUp) add('projects');
   if (!selected.length && (current.includes('experience') || current.some((t) => ['teaching', 'repair', 'research'].includes(t)))) add('experience');
   if (!selected.length && current.some((t) => ['education', 'profile', 'skills'].includes(t))) add('about');
   if (!selected.length && current.includes('site')) add('home');
-  if (!selected.length && /\b(?:it|that|this|there|those|more|example|how|why|what|which|where|show)\b/.test(q)) {
+  if (!selected.length && followUp) {
     const routes: [string, PlaceID][] = [
       ['drift', 'game-drift'], ['simon', 'project-simon'], ['decoder', 'project-decoder'],
       ['fifo', 'project-fifo'], ['lumalink', 'project-lumalink'], ['emg', 'project-emg'],
@@ -115,6 +116,7 @@ export function recommendedLinks(turns: Turn[]): PlaceID[] {
     const follow = routes.find(([topic]) => context.includes(topic));
     if (follow) add(follow[1]);
   }
+  if (!selected.length && current.includes('projects')) add('projects');
   return selected.slice(0, 2);
 }
 const projectFacts = projects.map(({ id, title, status, description, tags, source, sections }) => {
