@@ -68,10 +68,13 @@ import { site } from '../data/site';
     }
   }
   .resume-actions {
-    margin-top: 30px;
+    margin-top: 0;
+  }
+  @media (max-width: 950px) {
+    .resume-actions { margin-top: 24px; }
   }
   .resume-document {
-    padding-bottom: 80px;
+    padding-bottom: clamp(32px, 4vw, 60px);
   }
   .resume-preview {
     display: block;
