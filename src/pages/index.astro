@@ -32,7 +32,8 @@ import { featuredProjects } from '../data/projects';
           Computer Systems Engineering student at Carleton University, with industry experience in ASIC
           verification methodology at Ciena.
         </p>
-        <div class="actions">
+        <div class="hero-links">
+          <div class="actions">
           <Button href="/projects" variant="primary">
             <svg
               viewBox="0 0 20 20"
@@ -62,9 +63,20 @@ import { featuredProjects } from '../data/projects';
             Download résumé
           </Button>
         </div>
-        <div class="hero-socials" aria-label="Professional links">
-          <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+        <div class="hero-socials" role="group" aria-label="Professional links">
+          <a href={site.github} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1 1.84 1.77 3.26 1.26.1-.73.39-1.24.71-1.52-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.29c0 .3.21.65.77.54A11.25 11.25 0 0 0 12 .75Z"/>
+            </svg>
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2ZM8 19H5V9.5h3ZM6.5 8.2a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM19 19h-3v-4.6c0-1.1-.02-2.5-1.55-2.5s-1.8 1.2-1.8 2.43V19h-3V9.5h2.88v1.3h.04a3.16 3.16 0 0 1 2.85-1.56c3.05 0 3.61 2 3.61 4.6Z"/>
+            </svg>
+            LinkedIn <span aria-hidden="true">↗</span>
+          </a>
+        </div>
         </div>
       </div>
       <Package />
@@ -182,26 +194,50 @@ import { featuredProjects } from '../data/projects';
     margin-block: 18px 30px;
     color: #b4bdc6;
   }
+  .hero-links {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 14px;
+    max-width: 100%;
+  }
+  .hero-links .actions,
   .hero-socials {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 20px;
-    margin-top: 12px;
-    color: var(--soft);
-    font-size: 0.875rem;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .hero-links .actions :global(.button) {
+    width: 100%;
+    white-space: nowrap;
   }
   .hero-socials a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
-    gap: 5px;
+    gap: 9px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--soft);
+    font-size: 0.875rem;
+    transition: color .15s, border-color .15s, background .15s;
   }
-  .hero-socials a:hover, .hero-socials a:focus-visible {
-    color: var(--amber);
+  .hero-socials a:is(:hover, :focus-visible) {
+    color: var(--text);
+    border-color: var(--soft);
+    background: var(--surface);
   }
-  .hero-socials span {
-    color: var(--amber);
+  .hero-socials a svg { flex: none; }
+  .hero-socials span { color: var(--amber); font-size: 0.8rem; }
+  @media (max-width: 1160px) {
+    .hero-links { column-gap: 8px; }
+  }
+  @media (max-width: 355px) {
+    .hero-links { display: grid; width: 100%; }
+    .hero-links .actions { grid-template-columns: 1fr; }
+    .hero-socials { grid-template-columns: subgrid; }
   }
   .experience-grid {
     display: grid;
