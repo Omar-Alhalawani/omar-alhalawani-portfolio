@@ -39,7 +39,9 @@ for(const [name,size] of [['favicon-16x16.png',16],['favicon-32x32.png',32],['ap
 }
 for(const file of htmlFiles){const html=fs.readFileSync(path.join(root,file),'utf8');assert.ok(!/Portfolio V2|omar-portfolio-v2|Master_Resume|Master Resume.*\.pdf/i.test(html));}
 
-assert.match(fs.readFileSync('public/robots.txt','utf8'),/Allow: \/\s*$/);
+const robots=fs.readFileSync('public/robots.txt','utf8');
+assert.match(robots,/^Allow: \/\s*$/m);
+assert.match(robots,/^Sitemap: https:\/\/omaralhalawani\.dev\/sitemap\.xml\s*$/m);
 assert.ok(!JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers.some(header=>header.key==='X-Robots-Tag'&&header.value.includes('noindex')));
 const resume=fs.readFileSync('public/resume/Omar_Alhalawani_ASIC_Resume.pdf');
 const resumeSHA=crypto.createHash('sha256').update(resume).digest('hex');
