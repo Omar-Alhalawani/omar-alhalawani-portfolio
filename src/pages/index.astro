@@ -196,7 +196,7 @@ import { featuredProjects } from '../data/projects';
   }
   .hero-links {
     display: inline-grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, max-content) minmax(0, max-content);
     gap: 10px 14px;
     max-width: 100%;
   }
@@ -208,7 +208,9 @@ import { featuredProjects } from '../data/projects';
   }
   .hero-links .actions :global(.button) {
     width: 100%;
-    white-space: nowrap;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
   }
   .hero-socials a {
     display: inline-flex;
@@ -236,6 +238,7 @@ import { featuredProjects } from '../data/projects';
   }
   @media (max-width: 355px) {
     .hero-links { display: grid; width: 100%; }
+    .hero-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero-links .actions { grid-template-columns: 1fr; }
     .hero-socials { grid-template-columns: subgrid; }
   }
