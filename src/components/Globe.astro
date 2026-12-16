@@ -98,6 +98,9 @@ const globe = view(50);
         'pointerdown',
         (e) => {
           if (!e.isPrimary || e.button !== 0) return;
+          // Dragging should not focus the SVG or select its text. Keyboard focus remains available via Tab.
+          e.preventDefault();
+          if (document.activeElement === sphere) sphere.blur();
           sphere.setPointerCapture(e.pointerId);
           origin = e.clientX;
           originY = e.clientY;
@@ -146,6 +149,9 @@ const globe = view(50);
     width: 100%;
     cursor: grab;
     touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
     background: radial-gradient(circle, #182231 30%, transparent 69%);
   }
   svg:active {
@@ -158,5 +164,6 @@ const globe = view(50);
     font: 400 0.875rem var(--body);
     color: var(--muted);
   }
+  svg:focus:not(:focus-visible) { outline: none; }
   svg:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 6px; }
 </style>
