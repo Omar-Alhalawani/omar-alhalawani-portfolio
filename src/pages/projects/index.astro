@@ -72,19 +72,19 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
     align-items: center;
   }
   .additional-projects {
-    padding-bottom: 80px;
+    padding-bottom: clamp(32px, 4.5vw, 64px);
   }
   .additional-projects h2 {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
   }
   .additional-projects > div {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0 56px;
+    gap: 0 clamp(24px, 4vw, 56px);
   }
   .additional-projects article {
     border-top: 1px solid var(--line);
-    padding-block: 32px;
+    padding-block: 24px;
   }
   .additional-projects article > .eyebrow {
     font-size: 0.8rem;
@@ -92,12 +92,12 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
   }
   .additional-projects h3 {
     font-size: 25px;
-    margin-bottom: 18px;
+    margin-bottom: 10px;
   }
   .additional-projects article > p:not(.eyebrow) {
     font-size: 1rem;
     line-height: 1.9;
-    margin-top: 18px;
+    margin-top: 12px;
   }
   .additional-projects article .art-caption {
     font-size: 0.875rem;
@@ -108,10 +108,10 @@ import { featuredProjects, additionalProjects } from '../../data/projects';
     }
   }
   .projects-body {
-    padding-bottom: 80px;
+    padding-bottom: clamp(32px, 4.5vw, 64px);
   }
   .cta-band p {
     font-size: 14px;
-    margin-top: 24px;
+    margin-top: 16px;
   }
 </style>
