@@ -1,358 +1,101 @@
 ---
-import Package from '../components/Package.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import Eyebrow from '../components/Eyebrow.astro';
-import Button from '../components/Button.astro';
-
-import ExperienceCard from '../components/ExperienceCard.astro';
-import VerificationVisual from '../components/VerificationVisual.astro';
+import SignalStudy from '../components/SignalStudy.astro';
 import ProjectExplorer from '../components/ProjectExplorer.astro';
 import { site } from '../data/site';
 import { experience } from '../data/experience';
 import { featuredProjects } from '../data/projects';
 ---
-
 <SiteLayout>
-  <div class="intro">
-    <section class="hero container" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow discipline">
-          <span></span>Computer Systems Engineering
-        </p>
-        <h1 id="hero-title">
-          Omar
-          <br />
-          Alhalawani<span>.</span>
-        </h1>
-        <p class="hero-statement">
-          ASIC Verification, RTL Design,
-          <br /> and Embedded Systems
-        </p>
-        <p class="hero-description">
-          Computer Systems Engineering student at Carleton University, with industry experience in ASIC
-          verification methodology at Ciena.
-        </p>
-        <div class="actions">
-          <Button href="/projects" variant="primary">
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              width="17"
-              height="17"
-              aria-hidden="true"
-            >
-              {[2, 12].flatMap((x) => [2, 12].map((y) => <rect {x} {y} width="6" height="6" rx="1" />))}
-            </svg>
-            Explore my work
-          </Button>
-          <Button href={site.resume} download>
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.45"
-              width="18"
-              height="18"
-              aria-hidden="true"
-            >
-              <path d="M4 1.5h8l4 4v13H4zM11 2v5h5M7 10h6m-6 4h6" />
-            </svg>
-            Download résumé
-          </Button>
-        </div>
-        <div class="hero-socials" aria-label="Professional links">
-          <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
-        </div>
-        <p class="location">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            aria-hidden="true"
-          >
-            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z" />
-            <circle cx="12" cy="10" r="2.8" />
-          </svg>
-          Ottawa, Canada <span>·</span> Carleton University
-        </p>
-        <p class="hero-availability">Interested in Fall 2027 co-op opportunities</p>
+  <section class="opening container" aria-labelledby="hero-title">
+    <div class="intro">
+      <div class="identity">
+        <p class="location">Computer Systems Engineering · Ottawa, Canada</p>
+        <h1 id="hero-title">Omar<br/>Alhalawani<span>.</span></h1>
       </div>
-      <Package />
-    </section>
-  </div>
-  <section id="experience" class="home-experience container section" aria-labelledby="experience-title">
-    <div class="section-heading">
-      <div>
-        <Eyebrow>Ciena · Ottawa</Eyebrow>
-        <h2 id="experience-title">Engineering experience</h2>
+      <div class="introduction">
+        <p class="statement">Digital hardware, designed<br class="wide-break"/> and verified with precision.</p>
+        <p class="description">I study Computer Systems Engineering at Carleton University. My work focuses on ASIC verification, RTL design and embedded systems, including industry experience at Ciena.</p>
+        <div class="hero-actions">
+          <a href="/projects">Explore my work <span aria-hidden="true">↗</span></a>
+          <a href={site.resume} download>Download résumé <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-      <a href="/experience" class="text-link">
-        All experience
-      </a>
     </div>
-    <div class="experience-grid">
-      <ExperienceCard item={experience[0]} compact />
-      <VerificationVisual />
+    <SignalStudy/>
+  </section>
+  <section class="selected-work container" aria-labelledby="selected-title">
+    <div class="exhibition-heading">
+      <h2 id="selected-title">Selected work</h2>
+      <a href="/projects" class="exhibition-link">View all projects <span aria-hidden="true">↗</span></a>
+    </div>
+    <ProjectExplorer projects={featuredProjects.slice(0,3)}/>
+  </section>
+  <section class="career container" id="experience" aria-labelledby="career-title">
+    <div class="career-title">
+      <p>Engineering experience</p>
+      <h2 id="career-title">Ciena</h2>
+      <p class="career-period">{experience[0].period} · Ottawa</p>
+    </div>
+    <div class="career-copy">
+      <h3>{experience[0].role}</h3>
+      <p>{experience[0].summary}</p>
+      <ul>{experience[0].points.slice(0,3).map(point=><li>{point}</li>)}</ul>
+      <a href="/experience" class="exhibition-link">View experience <span aria-hidden="true">↗</span></a>
     </div>
   </section>
-  <section class="home-projects container section" aria-labelledby="projects-title">
-    <div class="section-heading">
-      <div>
-        <Eyebrow>Selected work</Eyebrow>
-        <h2 id="projects-title">Projects</h2>
-      </div>
-      <a href="/projects" class="text-link">
-        All projects
-      </a>
-    </div>
-    <ProjectExplorer projects={featuredProjects} />
-  </section>
-  <section class="home-about container section" aria-labelledby="about-title">
-    <figure class="home-portrait">
-      <img
-        src="/images/omar.webp"
-        alt="Omar Alhalawani"
-        width="2048"
-        height="1536"
-        loading="lazy"
-        decoding="async"
-      />
-      <figcaption>Omar Alhalawani · Ottawa, Canada</figcaption>
-    </figure>
+  <section class="personal container" aria-labelledby="about-title">
+    <figure><img src="/images/omar.webp" alt="Omar Alhalawani" width="2048" height="1536" loading="lazy" decoding="async"/></figure>
     <div>
-      <Eyebrow>Ottawa, Canada</Eyebrow>
       <h2 id="about-title">About me</h2>
-      <p>
-        I’m studying Computer Systems Engineering at Carleton University, with an expected graduation in 2029.
-      </p>
-      <p>
-        My work spans ASIC verification at Ciena, research instrumentation, and hands-on RTL and embedded
-        projects. I also teach programming and digital systems, and contribute to student leadership at
-        Carleton.
-      </p>
-      <a href="/about" class="text-link">
-        More about me
-      </a>
+      <p>I’m a Computer Systems Engineering student at Carleton University, with an expected graduation in 2029. I’m interested in digital hardware, verification, real-time systems and the practical process of turning an idea into a working system.</p>
+      <p>Outside the classroom, I build technical projects, teach programming and digital systems, and contribute to student leadership at Carleton.</p>
+      <a href="/about" class="exhibition-link">More about me <span aria-hidden="true">↗</span></a>
     </div>
   </section>
-  <section class="cta-band container">
-    <div>
-      <Eyebrow>Engineering inquiries</Eyebrow>
-      <h2>Contact</h2>
+  <section class="closing container">
+    <div><p>Interested in Fall 2027 co-op opportunities.</p><h2>Get in touch.</h2></div>
+    <div class="closing-links">
+      <a href="/contact" class="exhibition-link">Contact me <span aria-hidden="true">↗</span></a>
+      <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+      <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
     </div>
-    <Button href="/contact" variant="primary">
-      Let’s connect
-    </Button>
   </section>
 </SiteLayout>
 <style>
-  .intro {
-    overflow: clip;
-  }
-  .hero {
-    display: grid;
-    align-items: center;
-    grid-template-columns: 46% 58%;
-    padding-block: clamp(44px, 5.4vw, 90px);
-    margin-bottom: 0;
-  }
-  .hero-copy {
-    position: relative;
-    z-index: 1;
-  }
-  .discipline,
-  .location {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .discipline {
-    margin-bottom: 24px;
-  }
-  .discipline span {
-    width: 28px;
-    height: 2px;
-    background: var(--amber);
-  }
-  h1 {
-    font-size: clamp(3.7rem, 7.05vw, 7rem);
-    letter-spacing: -0.069em;
-    line-height: 0.94;
-    margin: 0 0 26px -0.045em;
-  }
-  h1 span {
-    color: var(--amber);
-  }
-  .hero-statement {
-    font: 500 clamp(1.25rem, 1.9vw, 1.85rem)/1.34 var(--body);
-    letter-spacing: -0.035em;
-    color: var(--text);
-  }
-  .hero-description {
-    max-width: min(48ch, 94%);
-    margin-block: 18px 30px;
-    color: #b4bdc6;
-  }
-  .hero-socials {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 20px;
-    margin-top: 12px;
-    color: var(--soft);
-    font-size: 0.875rem;
-  }
-  .hero-socials a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: 5px;
-  }
-  .hero-socials a:hover, .hero-socials a:focus-visible {
-    color: var(--amber);
-  }
-  .hero-socials span {
-    color: var(--amber);
-  }
-  .hero-availability {
-    color: var(--muted);
-    font-size: 0.875rem;
-    margin-top: 8px;
-  }
-  .location {
-    margin-top: 12px;
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
-  .location span {
-    color: var(--amber);
-  }
-  .experience-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.13fr;
-    gap: clamp(32px, 5vw, 80px);
-    align-items: center;
-  }
-  .home-about {
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    gap: clamp(36px, 7vw, 108px);
-    align-items: center;
-  }
-  .home-portrait img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1.15;
-    object-fit: cover;
-    border-radius: var(--radius-panel);
-  }
-  .home-portrait figcaption {
-    font-size: 0.8125rem;
-    color: var(--muted);
-    margin-top: 12px;
-  }
-  .home-about h2 {
-    margin-bottom: 22px;
-  }
-  .home-about p {
-    max-width: 62ch;
-    line-height: 1.85;
-  }
-  .home-about p + p,
-  .home-about .text-link {
-    margin-top: 18px;
-  }
-  @media (max-width: 1160px) {
-    .hero {
-      grid-template-columns: 48% 55%;
-    }
-    .actions {
-      gap: 8px;
-    }
-    .actions :global(.button) {
-      padding-inline: 14px;
-    }
-  }
-  @media (max-width: 970px) {
-    .experience-grid {
-      grid-template-columns: 1fr;
-    }
-    .hero {
-      grid-template-columns: 52% 51%;
-    }
-    .hero-description {
-      max-width: 100%;
-    }
-    .actions :global(.button) {
-      padding-inline: 12px;
-      font-size: 0.875rem;
-      gap: 7px;
-    }
-    .discipline {
-      font-size: 0.75rem;
-      letter-spacing: 0.04em;
-    }
-    .location {
-      font-size: 0.8125rem;
-    }
-  }
-  @media (max-width: 760px) {
-    .home-about,
-    .hero {
-      grid-template-columns: 1fr;
-    }
-    .hero {
-      padding-block: 36px 24px;
-      gap: 24px;
-    }
-    .hero :global(.package) {
-      width: min(104%, 490px);
-      justify-self: center;
-    }
-    .hero h1 {
-      font-size: clamp(3rem, 14vw, 5.5rem);
-      margin-bottom: 18px;
-    }
-    .discipline {
-      margin-bottom: 17px;
-    }
-    .hero-statement {
-      font-size: clamp(1.18rem, 5.3vw, 1.5rem);
-    }
-    .hero-description {
-      margin: 14px 0 19px;
-      line-height: 1.58;
-      max-width: 52ch;
-    }
-    .location {
-      margin-top: 18px;
-      gap: 7px;
-    }
-    .home-portrait {
-      max-width: 380px;
-    }
-  }
-  @media (max-width: 400px) {
-    .actions :global(.button) {
-      padding-inline: 10px;
-      min-height: 46px;
-    }
-    .actions :global(.button--text) {
-      padding-inline: 3px;
-    }
-    .actions :global(svg) {
-      display: none;
-    }
-    .location {
-      font-size: 0.75rem;
-      gap: 5px;
-    }
-  }
+  .opening { padding-top:clamp(32px,3vw,52px); }
+  .intro { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:clamp(24px,4vw,64px); align-items:end; margin-bottom:clamp(26px,3vw,42px); }
+  .location { font-size:13px; color:var(--muted); margin-bottom:14px; }
+  .identity h1 { font:400 clamp(3.8rem,6.15vw,6.6rem)/.98 Georgia,serif; letter-spacing:-.069em; margin-left:-.035em; text-wrap:initial; }
+  .identity h1 span { color:var(--amber); }
+  .introduction { padding-bottom:4px; }
+  .statement { font:400 clamp(1.4rem,2.05vw,2rem)/1.27 var(--body); color:var(--text); letter-spacing:-.045em; margin-bottom:14px; }
+  .description { max-width:48ch; font-size:.94rem; line-height:1.65; }
+  .hero-actions { display:flex; flex-wrap:wrap; gap:0 24px; margin-top:12px; }
+  .hero-actions a,.exhibition-link { display:inline-flex; align-items:center; gap:10px; min-height:44px; font-size:.9rem; color:var(--text); border-bottom:1px solid var(--amber); }
+  .hero-actions a:hover,.exhibition-link:hover { color:var(--amber); }
+  .hero-actions span,.exhibition-link span { color:var(--amber); }
+  .selected-work { padding-top:clamp(48px,6vw,84px); padding-bottom:clamp(48px,6vw,84px); }
+  .exhibition-heading { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:30px; }
+  .exhibition-heading h2,.career h2,.personal h2,.closing h2 { font:400 clamp(2.4rem,4.3vw,4.5rem)/1.06 Georgia,serif; letter-spacing:-.055em; }
+  .career,.personal { border-top:1px solid var(--line); display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(28px,7vw,112px); align-items:start; padding-block:clamp(40px,6vw,90px); }
+  .career-title>p { font-size:.9rem; color:var(--muted); }
+  .career h2 { font-size:clamp(4rem,7vw,7.25rem); margin:12px 0; color:var(--text); }
+  .career-copy h3 { font-size:clamp(1.4rem,2.4vw,2rem); margin-bottom:14px; }
+  .career-copy p,.career-copy li,.personal p { max-width:64ch; }
+  .career-copy ul { padding-left:1.2rem; margin-block:18px; }
+  .personal { align-items:center; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+  .personal figure { width:100%; max-width:520px; }
+  .personal img { width:100%; height:auto; aspect-ratio:1.16; object-fit:cover; display:block; }
+  .personal h2 { margin-bottom:22px; }
+  .personal p+p { margin-top:14px; }
+  .personal .exhibition-link { margin-top:12px; }
+  .closing { display:flex; justify-content:space-between; align-items:end; gap:24px; border-top:1px solid var(--line); padding-block:clamp(40px,6vw,82px); }
+  .closing h2 { margin-top:10px; }
+  .closing p { color:var(--muted); font-size:.9rem; }
+  .closing-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; }
+  .closing-links>a { min-height:44px; display:inline-flex; align-items:center; gap:8px; font-size:.9rem; }
+  .closing-links a:hover { color:var(--amber); }
+  @media(max-width:1000px){.wide-break{display:none;}.hero-actions{gap:0 16px;}}
+  @media(max-width:760px){.intro,.career,.personal{grid-template-columns:1fr;gap:22px;} .identity h1{font-size:clamp(3.3rem,12vw,6rem);} .statement{font-size:1.4rem;}.location{font-size:12px;margin-bottom:12px;}.intro{margin-bottom:24px;}.exhibition-heading{align-items:flex-start;flex-wrap:wrap;margin-bottom:20px;}.closing{align-items:flex-start;flex-direction:column;}.personal figure{max-width:380px;}}
 </style>
