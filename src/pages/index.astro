@@ -66,22 +66,6 @@ import { featuredProjects } from '../data/projects';
           <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
           <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="location">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            aria-hidden="true"
-          >
-            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z" />
-            <circle cx="12" cy="10" r="2.8" />
-          </svg>
-          Ottawa, Canada <span>·</span> Carleton University
-        </p>
-        <p class="hero-availability">Interested in Fall 2027 co-op opportunities</p>
       </div>
       <Package />
     </section>
@@ -166,8 +150,7 @@ import { featuredProjects } from '../data/projects';
     position: relative;
     z-index: 1;
   }
-  .discipline,
-  .location {
+  .discipline {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -218,19 +201,6 @@ import { featuredProjects } from '../data/projects';
     color: var(--amber);
   }
   .hero-socials span {
-    color: var(--amber);
-  }
-  .hero-availability {
-    color: var(--muted);
-    font-size: 0.875rem;
-    margin-top: 8px;
-  }
-  .location {
-    margin-top: 12px;
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
-  .location span {
     color: var(--amber);
   }
   .experience-grid {
@@ -299,10 +269,7 @@ import { featuredProjects } from '../data/projects';
       font-size: 0.75rem;
       letter-spacing: 0.04em;
     }
-    .location {
-      font-size: 0.8125rem;
     }
-  }
   @media (max-width: 760px) {
     .home-about,
     .hero {
@@ -331,11 +298,7 @@ import { featuredProjects } from '../data/projects';
       line-height: 1.58;
       max-width: 52ch;
     }
-    .location {
-      margin-top: 18px;
-      gap: 7px;
-    }
-    .home-portrait {
+      .home-portrait {
       max-width: 380px;
     }
   }
@@ -350,9 +313,5 @@ import { featuredProjects } from '../data/projects';
     .actions :global(svg) {
       display: none;
     }
-    .location {
-      font-size: 0.75rem;
-      gap: 5px;
     }
-  }
 </style>
