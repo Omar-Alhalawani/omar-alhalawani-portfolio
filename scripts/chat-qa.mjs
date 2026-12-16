@@ -19,8 +19,25 @@ const sizes = [
   [844, 390],
 ];
 const errors = [];
-const mockWidget =
-  'window.turnstile={render:(node,options)=>{window.checks=(window.checks||0)+1; if(window.failCheck)options["error-callback"]("110200");else options.callback("XXXX.DUMMY.TOKEN.XXXX");return "test"},remove:()=>{}}';
+const mockWidget = `
+  window.turnstile = {
+    render(node, options) {
+      window.checks = (window.checks || 0) + 1;
+      if (window.expandWidget) {
+        options['before-interactive-callback']();
+        requestAnimationFrame(() => {
+          const prompt = document.createElement('div');
+          prompt.textContent = 'Mock verification';
+          prompt.style.height = '80px';
+          node.append(prompt);
+        });
+      } else if (window.failCheck) options['error-callback']('110200');
+      else options.callback('XXXX.DUMMY.TOKEN.XXXX');
+      return 'test';
+    },
+    remove() {}
+  }
+`;
 const frame = (data) => 'data: ' + JSON.stringify(data) + '\n\n';
 const done = frame({ type: 'done' });
 async function setup(width, height, touch) {
@@ -175,7 +192,7 @@ try {
     console.log('PASS layout', width, height);
     await page.close();
   }
-  for (const mode of ['offline', 'quota', 'network', 'verification', 'normal', 'stop']) {
+  for (const mode of ['offline', 'quota', 'network', 'verification', 'expanded', 'normal', 'stop']) {
     const { page, counts } = await setup(1280, 800, false);
     counts.mode = mode;
     await page.goto(server.url);
@@ -193,6 +210,19 @@ try {
         .locator('.chat-notice')
         .filter({ hasText: /verify this request/ })
         .waitFor();
+      assert.equal(counts.post, 0);
+    } else if (mode === 'expanded') {
+      await page.evaluate(() => (window.expandWidget = true));
+      await input.fill('w'.repeat(400));
+      await input.press('Enter');
+      await page.getByText('Mock verification').waitFor();
+      await page.waitForFunction(() => {
+        const widget = document.querySelector('[data-challenge]');
+        const form = document.querySelector('.chat-form');
+        return widget.getBoundingClientRect().bottom <= form.getBoundingClientRect().top;
+      });
+      await page.getByLabel('Stop response').click();
+      await page.locator('.chat-notice').filter({ hasText: 'stopped' }).waitFor();
       assert.equal(counts.post, 0);
     } else if (mode === 'stop') {
       await page.evaluate(() => {

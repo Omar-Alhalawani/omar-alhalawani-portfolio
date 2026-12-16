@@ -34,7 +34,7 @@ function load() {
     });
   return script;
 }
-export async function challenge(node: HTMLElement, signal: AbortSignal) {
+export async function challenge(node: HTMLElement, signal: AbortSignal, reveal: () => void) {
   const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
   if (!sitekey) throw Error('offline');
   signal.throwIfAborted();
@@ -47,6 +47,12 @@ export async function challenge(node: HTMLElement, signal: AbortSignal) {
     ),
   ]);
   signal.throwIfAborted();
+  // Interactive widgets can acquire their height after the initial callback.
+  // Keep the checkbox above the pinned composer, even in a long transcript.
+  const resize = new ResizeObserver(() => {
+    if (node.offsetHeight > 1) reveal();
+  });
+  resize.observe(node);
   let id: string | undefined;
   try {
     return await new Promise<string>((resolve, reject) => {
@@ -67,10 +73,11 @@ export async function challenge(node: HTMLElement, signal: AbortSignal) {
         'error-callback': fail,
         'expired-callback': fail,
         'timeout-callback': fail,
-        'before-interactive-callback': () => node.scrollIntoView({ block: 'nearest' }),
+        'before-interactive-callback': reveal,
       });
     });
   } finally {
+    resize.disconnect();
     if (id !== undefined) api.remove(id);
     node.replaceChildren();
   }

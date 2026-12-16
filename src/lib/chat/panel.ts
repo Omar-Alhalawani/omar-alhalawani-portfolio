@@ -190,7 +190,7 @@ export function open(panel: HTMLDialogElement, launcher: HTMLButtonElement, life
     };
     try {
       arm(90000);
-      const token = await challenge(widget, stop).catch((e) => {
+      const token = await challenge(widget, stop, scroll).catch((e) => {
         if (!stop.aborted) problem = e?.message === 'offline' ? 'offline' : 'verification';
         throw e;
       });
