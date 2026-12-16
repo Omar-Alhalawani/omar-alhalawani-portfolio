@@ -2,6 +2,7 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Eyebrow from '../components/Eyebrow.astro';
 import Button from '../components/Button.astro';
+import { site } from '../data/site';
 import { broaderSkills } from '../data/skills';
 ---
 
@@ -48,8 +49,8 @@ import { broaderSkills } from '../data/skills';
         <h2>Education</h2>
       </div>
       <div class="education">
-        <h3>Bachelor of Engineering in Computer Systems Engineering</h3>
-        <p class="education-school">Carleton University · Honours Co-op · 2024–2029 expected</p>
+        <h3>{site.degree}</h3>
+        <p class="education-school">{site.university} · {site.program}</p>
         <dl>
           <div>
             <dt>CGPA</dt>
