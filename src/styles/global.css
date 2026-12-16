@@ -251,7 +251,7 @@
     margin-bottom: 16px;
   }
   .section {
-    padding-block: clamp(60px, 6vw, 96px);
+    padding-block: clamp(44px, 5vw, 76px);
     border-top: 1px solid var(--line);
   }
   .section-heading,
@@ -263,11 +263,11 @@
   }
   .section-heading {
     align-items: end;
-    margin-bottom: clamp(30px, 3vw, 48px);
+    margin-bottom: clamp(24px, 2.6vw, 36px);
   }
   .cta-band {
     border-top: 1px solid var(--line);
-    padding: clamp(42px, 5vw, 84px) 0;
+    padding: clamp(32px, 4vw, 60px) 0;
   }
   .text-link,
   .button {
@@ -334,7 +334,7 @@
     border-color: transparent;
   }
   .page-intro {
-    padding-block: clamp(46px, 6vw, 96px) clamp(36px, 4vw, 64px);
+    padding-block: clamp(40px, 5vw, 76px) clamp(24px, 3vw, 44px);
   }
   .page-intro h1 {
     margin-bottom: 24px;
@@ -470,8 +470,15 @@
     .cta-band {
       gap: 24px;
     }
+    .section {
+      padding-block: 36px;
+    }
     .section-heading {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+    }
+    .section-heading .text-link {
+      min-height: 44px;
+      margin-bottom: -8px;
     }
     .eyebrow {
       font-size: 0.75rem;
@@ -489,6 +496,10 @@
       flex-direction: column;
       align-items: start;
       gap: 14px;
+    }
+    .footer-links {
+      flex-wrap: wrap;
+      gap: 4px 20px;
     }
     .footer-meta {
       font-size: 0.75rem;
