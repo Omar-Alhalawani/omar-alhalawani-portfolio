@@ -62,9 +62,13 @@ try {
       await gate;
       await route.continue();
     });
-    await modelPage.goto(base + path, { waitUntil: 'networkidle' });
+    // The demo may already intersect the viewport at first paint. Network
+    // idle cannot occur while its deliberately intercepted import is held.
+    const requested = modelPage.waitForRequest(`**/${chunk}.*.js`);
+    await modelPage.goto(base + path, { waitUntil: 'domcontentloaded' });
     const model = modelPage.locator(`#${id}`);
     await model.scrollIntoViewIfNeeded();
+    await requested;
     assert.equal(await model.getAttribute('data-ready'), 'false');
     assert.ok(
       await model

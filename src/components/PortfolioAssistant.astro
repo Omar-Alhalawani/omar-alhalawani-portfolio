@@ -1,4 +1,4 @@
-<div transition:persist="portfolio-assistant" transition:animate="none">
+<div class="assistant-host" transition:persist="portfolio-assistant" transition:animate="none">
 <button id="ask-omar" aria-expanded="false" aria-controls="omar-chat" aria-haspopup="dialog" hidden>
   <svg
     width="23"
@@ -90,6 +90,12 @@
   });
 </script>
 <style>
+  /* Astro creates a stacking context on the persisted host during navigation.
+     Keep the launcher above the hero, including its transparent hit areas. */
+  .assistant-host {
+    position: relative;
+    z-index: 32;
+  }
   #ask-omar:not([hidden]) {
     position: fixed;
     z-index: 32;

@@ -1,0 +1,251 @@
+.zed {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  user-select: none;
+}
+.zed picture {
+  display: block;
+}
+.zed .dip-switches,
+.zed .pad,
+.zed .led-bank {
+  /* World coordinates, projected at 72 degrees onto a 10 × 5.6 viewport. */
+  --u: 10cqw;
+  --center: 2.8;
+  --cx: 7.75;
+  --cy: 3.07;
+  --project: calc(var(--center) * 0.04894);
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  font: 500 clamp(10px, calc(var(--u) * 0.194), 15px)/1 var(--mono);
+}
+.zed .dip-switches,
+.zed .led-bank {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  left: calc(0.725 * var(--u));
+  width: calc(5.2 * var(--u));
+  text-align: center;
+}
+.zed .dip-switches {
+  top: calc((var(--project) + 3.05) * var(--u));
+  height: calc(1.66 * var(--u));
+}
+.dip-switches label,
+.led-bank > div {
+  position: relative;
+}
+.dip-switches label {
+  cursor: pointer;
+}
+.dip-switches span,
+.led-bank span {
+  position: absolute;
+  color: #e1ebf2;
+  width: 100%;
+  left: 0;
+  text-shadow: 0 1px 2px black;
+}
+.dip-switches span {
+  bottom: 5%;
+}
+.dip-switches input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+  z-index: 1;
+}
+.dip-switches label:has(:focus-visible),
+.pad button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 0;
+  border-radius: 5px;
+}
+.dip-switches label:has(:checked) span {
+  color: #ffce85;
+}
+.dip-switches i {
+  position: absolute;
+  top: calc(var(--u) * 0.516);
+  left: 21%;
+  height: calc(var(--u) * 0.367);
+  width: 58%;
+  border-radius: 12%;
+  background: linear-gradient(#fffcf1, #d8d5c8 75%, #c6bbaa);
+  box-shadow:
+    0 0.5px 0 white,
+    inset 0 -1px 1px #54493c,
+    0 calc(0.071 * var(--u)) 0 #90877b,
+    0 calc(0.124 * var(--u)) calc(0.11 * var(--u)) #000d;
+  transition: transform 0.17s var(--ease-out);
+}
+.dip-switches i::before {
+  content: '';
+  position: absolute;
+  inset: 16% 10%;
+  background: repeating-linear-gradient(#71695c 0 11%, #fff9ef 12% 22%, transparent 23% 39%);
+}
+.dip-switches input:checked + i {
+  transform: translateY(calc(-0.39 * var(--u)));
+}
+.dip-switches label:hover i {
+  background: #ffdf9e;
+}
+.zed .pad {
+  left: calc(var(--cx) * var(--u));
+  top: calc((var(--project) + var(--cy) * 0.95106 - 0.145) * var(--u));
+}
+.pad button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: none;
+  left: calc(var(--x) * 1.17 * var(--u));
+  top: calc(var(--y) * 1.1127 * var(--u));
+  transform: translate(-50%, -50%);
+  border: none;
+  padding: 0;
+  width: calc(1.065 * var(--u));
+  height: calc(1.023 * var(--u));
+  font: 600 calc(0.35 * var(--u)) var(--heading);
+  cursor: pointer;
+  text-shadow: 0 1px 2px black;
+}
+.pad button:nth-child(3) {
+  color: #261200;
+  text-shadow: 0 1px 1px #ffcb75;
+}
+.pad button::before {
+  position: absolute;
+  content: '';
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #fff2;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s;
+}
+.pad button:hover::before {
+  box-shadow:
+    inset 0 0 0 2px #ffca7e,
+    inset 0 0 10px #ffba5533;
+}
+.pad button:active {
+  transform: translate(-50%, -45%);
+}
+.pad button:active::before {
+  box-shadow: inset 0 3px 7px #000b;
+  background: #110b021f;
+}
+.zed .led-bank {
+  top: calc((var(--project) + 1.98) * var(--u));
+  height: calc(0.81 * var(--u));
+  pointer-events: none;
+}
+.led-bank span {
+  top: 0;
+}
+.led {
+  position: absolute;
+  top: calc(0.438 * var(--u));
+  left: 31%;
+  width: 38%;
+  height: calc(0.229 * var(--u));
+  border-radius: 19%;
+  background: linear-gradient(#694224, #321909);
+  box-shadow: inset 0 1px 2px #ffcf8a5c;
+  transition:
+    background 0.12s,
+    box-shadow 0.12s;
+}
+.led.on {
+  background: #fffac6;
+  box-shadow:
+    inset 0 0 3px #ffb415,
+    0 0 4px 1px #ffcc46,
+    0 0 calc(0.24 * var(--u)) calc(0.064 * var(--u)) #ff8b09,
+    0 0 calc(0.49 * var(--u)) calc(0.18 * var(--u)) #ff771e47;
+}
+.fpga-values dl > div,
+.alu,
+.alu-bits {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.fpga-values dl > div {
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.fpga-values dt,
+.alu {
+  font: 400 0.9rem var(--body);
+  color: var(--soft);
+}
+.fpga-values dd small {
+  font: inherit;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.alu {
+  margin-block: 18px 12px;
+}
+.alu span {
+  font: 400 0.9rem var(--mono);
+  color: var(--amber);
+}
+.alu-bits {
+  gap: 4px;
+}
+.alu-bits span {
+  text-align: center;
+  padding-block: 4px;
+  flex: 1;
+  border-radius: 3px;
+  color: var(--muted);
+  background: #242a31;
+}
+.alu-bits span[data-lit='true'] {
+  color: var(--amber);
+  background: #4e361b;
+}
+.alu-bits span:first-child {
+  margin-right: 6px;
+  background: transparent;
+  border: 1px dashed #697682;
+}
+@media (max-width: 920px) {
+  .fpga-values {
+    margin-bottom: 14px !important;
+  }
+  .fpga-values dl > div {
+    min-height: 38px;
+  }
+}
+@media (max-width: 650px) {
+  .demo .zed {
+    width: min(100%, 405px);
+    margin-inline: auto;
+  }
+  .demo .zed img {
+    aspect-ratio: 6.5/9;
+  }
+  .zed .dip-switches,
+  .zed .pad,
+  .zed .led-bank {
+    --u: 15.384615cqw;
+    --center: 4.5;
+    --cx: 3.25;
+    --cy: 6.85;
+  }
+}

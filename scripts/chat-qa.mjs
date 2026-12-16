@@ -261,6 +261,15 @@ try {
       await page.locator('.desktop-nav a[href="/projects"]').click();
       await page.waitForURL('**/projects');
       await page.waitForSelector('#omar-chat[open]');
+      // Keep the response in flight while navigating to and operating the hardware.
+      await page.locator('[data-project="fifo"]').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL('**/projects/fifo');
+      await page.locator('#fifo-demo').scrollIntoViewIfNeeded();
+      const cell = page.getByRole('button', { name: /^Slot 1\b/ });
+      await cell.click();
+      assert.equal(await cell.getAttribute('aria-pressed'), 'true');
+      assert.ok(await page.getByLabel('Stop response').isVisible());
       await page.getByLabel('Minimize chat').click();
       await show(page);
       assert.equal(await page.locator('.chat-answer').textContent(), 'Partial response');

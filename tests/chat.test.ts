@@ -72,7 +72,10 @@ test('Narrow facts, broad topics, follow-ups, identity and boundaries', () => {
   const system = instructions([question, bot('the queue'), user('How was that tested?')]);
   assert.match(system, /exp_q/);
   assert.doesNotMatch(system, /TMC2209|How was that tested/);
-  assert.match(instructions([user('EMG')]), /minimal README/);
+  const emg = instructions([user('EMG')]);
+  assert.match(emg, /30-sample mean/);
+  assert.match(emg, /no recorded samples/);
+  assert.doesNotMatch(emg, /minimal README/);
   assert.match(instructions([user('CubeX')]), /pending/);
   for (const id of ids) assert.match(place(id)!.href, /^\/(?!\/)/);
   assert.equal(place('__proto__'), undefined);

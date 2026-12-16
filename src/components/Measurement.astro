@@ -1,0 +1,247 @@
+---
+import { emgSamples, pathFor, processSamples, soilSamples, windowsFor } from '../lib/samples';
+interface Props {
+  emg: boolean;
+}
+const { emg } = Astro.props;
+const raw = emgSamples(),
+  processed = processSamples(raw, 0.24),
+  soil = soilSamples();
+---
+
+<div class="demo" data-meter={emg ? 'emg' : 'soil'}>
+  <header>
+    <p class="eyebrow">Synthetic input / {emg ? 'EMG processing' : 'Acquisition log'}</p>
+    <h2>{emg ? 'Find the active regions' : 'Inspect a sample'}</h2>
+    <p>
+      {emg
+        ? 'Move the threshold to see which bursts trigger the activity flag.'
+        : 'Move through two channels sampled together. Log a pair to see how a timestamp ties the values together.'}
+    </p>
+  </header>
+  <div class="bench">
+    <div class="instrument scope">
+      <div class="key">
+        <span>{emg ? 'Raw' : 'Load'}</span>
+        {emg && <span>Envelope</span>}
+        <span>{emg ? 'RMS' : 'Displacement'}</span>
+      </div>
+      <svg
+        viewBox="0 0 720 312"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={
+          emg
+            ? 'Synthetic raw signal above its rectified mean and RMS. Thick amber bars indicate activity.'
+            : 'Two normalized example channels with a shared sample cursor.'
+        }
+      >
+        <defs>
+          <pattern id="ticks" width="36" height="26" patternUnits="userSpaceOnUse">
+            <path d="M0 26V0H36" fill="none" stroke="#30404d" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="720" height="312" fill="url(#ticks)" />
+        {emg ? (
+          <g>
+            <path d="M0 78H720M0 271H720" stroke="#4d5d69" />
+            <path d={pathFor(raw, 78, 75)} class="raw" />
+            <path
+              d={pathFor(
+                processed.map((v) => v.rms),
+                271,
+                180
+              )}
+              class="second"
+            />
+            <path
+              d={pathFor(
+                processed.map((v) => v.mean),
+                271,
+                180
+              )}
+              class="first"
+            />
+            <path d="M0 0H720" data-threshold transform="translate(0 227.8)" class="threshold" />
+            <path data-window d={windowsFor(processed)} class="window" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d={pathFor(
+                soil.map((v) => v.load),
+                290,
+                264
+              )}
+              class="first"
+            />
+            <path
+              d={pathFor(
+                soil.map((v) => v.displacement),
+                290,
+                264
+              )}
+              class="second"
+            />
+            <g data-cursor transform={`translate(${(302 * 720) / 419} 0)`}>
+              <path d="M0 0V312" class="cursor" />
+              <circle r="6" cy={290 - soil[302].load * 264} fill="#ffbb55" />
+              <circle r="6" cy={290 - soil[302].displacement * 264} fill="#a3ddf7" />
+            </g>
+          </g>
+        )}
+      </svg>
+      <div class="axis">
+        <span>{emg ? 'Activity flag' : 'Normalized values'}</span>
+        <span>Sample index →</span>
+      </div>
+    </div>
+    <div class="rail">
+      <label for="probe">
+        {emg ? 'On threshold' : 'Sample index'} <span data-value>{emg ? '0.24' : '302'}</span>
+      </label>
+      <input id="probe" type="range" min={emg ? 5 : 0} max={emg ? 60 : 419} value={emg ? 24 : 302} disabled />
+      <dl>
+        <div>
+          <dt>{emg ? 'Off threshold' : 'Load'}</dt>
+          <dd>{emg ? '0.168' : soil[302].load.toFixed(3)}</dd>
+        </div>
+        <div>
+          <dt>{emg ? 'Active samples' : 'Displacement'}</dt>
+          <dd>
+            {emg ? processed.filter((v) => v.active).length + ' / 420' : soil[302].displacement.toFixed(3)}
+          </dd>
+        </div>
+      </dl>
+      {!emg && (
+        <button type="button" class="button" disabled>
+          Log sample
+        </button>
+      )}
+    </div>
+  </div>
+  {!emg && (
+    <p class="demo-message" role="status">
+      CSV preview · Select a sample to log.
+    </p>
+  )}
+  <p class="demo-note">
+    {emg
+      ? 'Synthetic samples only. The envelope averages 30 rectified samples. RMS uses 100 samples. The activity flag turns off at 70% of the on threshold, following the Python experiment.'
+      : 'Synthetic, unitless values. Each preview row uses your device’s local time and stays on this page. The research GUI saves timestamped experiment folders and CSV files.'}
+  </p>
+</div>
+<style>
+  .scope {
+    border: 1px solid #303e48;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #090e13;
+  }
+  .scope svg {
+    display: block;
+    width: 100%;
+    height: clamp(172px, 21vw, 292px);
+  }
+  path {
+    fill: none;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .raw {
+    stroke: #c4cfd7;
+    stroke-width: 1.25;
+  }
+  .first,
+  .second {
+    stroke: var(--amber);
+    stroke-width: 2;
+  }
+  .second {
+    stroke: var(--read);
+  }
+  .threshold {
+    stroke: #fdcd80;
+    stroke-dasharray: 4 5;
+  }
+  .window {
+    stroke: #ffbd5e;
+    stroke-width: 5;
+  }
+  .cursor {
+    stroke: #fff;
+    stroke-width: 1.2;
+  }
+  .key,
+  .axis {
+    display: flex;
+    gap: 8px 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    color: var(--soft);
+    font: 400 clamp(0.7rem, 1.2vw, 0.83rem) var(--mono);
+  }
+  .key span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .key span::before {
+    content: '';
+    width: 0.9em;
+    height: 2px;
+    background: var(--amber);
+  }
+  [data-meter='emg'] .key span:first-child::before {
+    background: #c4cfd7;
+  }
+  .key span:last-child::before {
+    background: var(--read);
+  }
+  .axis {
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.72rem;
+    gap: 5px;
+  }
+  .rail label,
+  .rail dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .rail dl div {
+    border-top: 1px solid var(--line);
+    min-height: 44px;
+  }
+  .rail input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    accent-color: var(--amber);
+    cursor: pointer;
+    margin: 4px auto 10px;
+    touch-action: pan-y;
+  }
+  label span {
+    color: var(--amber);
+  }
+  dd {
+    color: var(--read);
+  }
+  label,
+  dt {
+    font: 400 0.91rem var(--body);
+    color: var(--soft);
+  }
+  .rail button {
+    width: 100%;
+    margin-top: 10px;
+    font-family: var(--body);
+  }
+  .demo-message {
+    overflow-wrap: anywhere;
+  }
+</style>

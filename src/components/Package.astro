@@ -3,13 +3,7 @@ const layers = ['board', 'carrier', 'die'];
 ---
 
 <figure class="package">
-  <button
-    class="model"
-    type="button"
-    aria-label="Exploded view of the chip assembly (silicon die, substrate and PCB)"
-    aria-pressed="true"
-    disabled
-  >
+  <button class="model" type="button" aria-pressed="true" disabled>
     {layers.map((name) => (
       <picture>
         <source media="(max-width: 900px)" srcset={'/studio/' + name + '-sm.webp'} />
@@ -27,14 +21,14 @@ const layers = ['board', 'carrier', 'die'];
     ))}
     <svg class="callouts" aria-hidden="true" viewBox="0 0 720 580" fill="none">
       <g stroke="#d0d7de" stroke-opacity=".6">
-        <path d="M463 88 516 35H668" />
-        <path d="M172 244 127 199H12" />
-        <path d="M551 459 600 508H708" />
+        <path d="M463 77 516 35H668" />
+        <path d="M172 240 127 199H12" />
+        <path d="M551 465 600 508H708" />
       </g>
       {[
-        [463, 88],
-        [172, 244],
-        [551, 459],
+        [463, 77],
+        [172, 240],
+        [551, 465],
       ].map(([cx, cy]) => (
         <g>
           <circle {cx} {cy} r="7" stroke="#ffbc5f" fill="#0b1015" />
@@ -42,9 +36,14 @@ const layers = ['board', 'carrier', 'die'];
         </g>
       ))}
     </svg>
-    <span class="labels" aria-hidden="true">
-      <span>Silicon die</span>
-      <span>Substrate</span>
+    <span class="sr-only">Exploded view of the chip assembly with three layers</span>
+    <span class="labels">
+      <span>
+        Silicon die<span class="sr-only">, </span>
+      </span>
+      <span>
+        Substrate<span class="sr-only"> and </span>
+      </span>
       <span>PCB</span>
     </span>
   </button>
@@ -97,6 +96,8 @@ const layers = ['board', 'carrier', 'die'];
     cursor: pointer;
     position: relative;
     aspect-ratio: 5/4;
+    user-select: none;
+    -webkit-user-select: none;
     isolation: isolate;
   }
   .model img,
@@ -113,15 +114,35 @@ const layers = ['board', 'carrier', 'die'];
   }
   .model img {
     filter: drop-shadow(0 11px 9px #02030580);
+    transition: transform 0.58s cubic-bezier(0.19, 0.72, 0.19, 1) var(--lift, 0s);
   }
   .board {
-    transform: translateY(19%);
+    --lift: 0.1s;
+    transform: translateY(20%);
+    filter: drop-shadow(0 17px 12px #0102039c);
   }
   .carrier {
-    transform: translateY(-4%);
+    --lift: 0.05s;
+    transform: translateY(-4.6%);
   }
   .die {
-    transform: translateY(-25%);
+    transform: translateY(-27%);
+  }
+  .model[aria-pressed='true'] :is(.labels, .callouts) {
+    transition: opacity 0.22s ease 0.34s;
+  }
+  .model[aria-pressed='false'] .board {
+    --lift: 0s;
+  }
+  .model[aria-pressed='false'] .die {
+    --lift: 0.11s;
+  }
+  /* Tighter contact shadows as the three separately lit layers seat. */
+  .model[aria-pressed='false'] :is(.carrier, .die) {
+    filter: drop-shadow(0 3px 3px #000d);
+  }
+  .model[aria-pressed='false'] :is(.callouts, .labels) {
+    transition-duration: 0.1s;
   }
   .labels {
     font: 400 clamp(0.75rem, 1vw, 0.875rem) var(--mono);
@@ -129,42 +150,49 @@ const layers = ['board', 'carrier', 'die'];
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
-  .labels span {
+  .labels > span {
     position: absolute;
   }
-  .labels span:first-child {
+  .labels > span:first-child {
     bottom: 95.5%;
     right: 7.2%;
   }
-  .labels span:nth-child(2) {
+  .labels > span:nth-child(2) {
     bottom: 67%;
     left: 1.7%;
   }
-  .labels span:last-child {
+  .labels > span:last-child {
     bottom: 14%;
     right: 2%;
   }
-  .package:has([aria-pressed='false']) .board {
-    transform: translateY(7%);
+  .model[aria-pressed='false'] .board {
+    transform: translateY(6.5%);
   }
-  .package:has([aria-pressed='false']) .carrier {
-    transform: translateY(1%);
+  .model[aria-pressed='false'] .carrier {
+    transform: translateY(0.65%);
   }
-  .package:has([aria-pressed='false']) .die {
-    transform: translateY(-3%);
+  .model[aria-pressed='false'] .die {
+    transform: translateY(-3.7%);
   }
-  .package:has([aria-pressed='false']) :is(.callouts, .labels) {
+  .model[aria-pressed='false'] :is(.callouts, .labels) {
     opacity: 0;
   }
-  .model:disabled { cursor: default; }
-  .model:focus-visible { outline: 2px solid var(--amber); outline-offset: 5px; border-radius: 6px; }
+  .model:disabled {
+    cursor: default;
+  }
+  .model:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 5px;
+    border-radius: 6px;
+  }
   @media (max-width: 460px) {
-    .labels span:first-child {
+    .labels > span:first-child {
       right: 1.7%;
     }
     .labels {
       font-size: 0.75rem;
       letter-spacing: 0;
+      line-height: 1;
     }
   }
 </style>
