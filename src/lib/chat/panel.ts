@@ -15,6 +15,7 @@ const questions = [
 ];
 type Exchange = { question: string; answer: string; ids: string[]; notice: string; complete: boolean };
 const memory: Exchange[] = [];
+const resumePanels = new WeakMap<HTMLDialogElement, () => void>();
 const fallback = ['projects', 'resume', 'contact'];
 let ready = false,
   nextSend = 0;
@@ -36,8 +37,13 @@ function links(container: HTMLElement, ids: string[]) {
     container.append(link);
   }
 }
-export function open(panel: HTMLDialogElement, launcher: HTMLButtonElement, lifetime: AbortSignal) {
+export function open(panel: HTMLDialogElement, launcher: HTMLButtonElement) {
   if (panel.open) return;
+  const resume = resumePanels.get(panel);
+  if (resume) {
+    resume();
+    return;
+  }
   // Only immutable build-time markup is parsed. All dynamic content uses text nodes.
   if (!panel.childElementCount) {
     const template = document.createElement('template');
@@ -56,8 +62,9 @@ export function open(panel: HTMLDialogElement, launcher: HTMLButtonElement, life
     send = get<HTMLButtonElement>('[type=submit]');
   const starters = get('.chat-starters'),
     widget = get('[data-challenge]');
+  // The assistant persists across Astro route swaps; only a full document exit ends its session.
   const session = new AbortController(),
-    signal = AbortSignal.any([session.signal, lifetime]);
+    signal = session.signal;
   const desktop = matchMedia('(hover:hover) and (pointer:fine)').matches;
   let active: AbortController | undefined,
     cooldown = 0,
@@ -261,10 +268,22 @@ export function open(panel: HTMLDialogElement, launcher: HTMLButtonElement, life
     if (desktop) input.focus();
   }
   function close() {
-    session.abort();
-    if (panel.open) panel.close();
+    // Minimizing is not cancellation: an active answer may finish in the background.
     launcher.setAttribute('aria-expanded', 'false');
-    if (!lifetime.aborted) launcher.focus({ preventScroll: true });
+    if (panel.open) panel.close();
+    launcher.focus({ preventScroll: true });
+  }
+  function restore() {
+    viewport();
+    launcher.setAttribute('aria-expanded', 'true');
+    panel.show();
+    (desktop ? input : get('#ask-title')).focus({ preventScroll: true });
+    resize();
+    if (!ready && !active) void status();
+    else {
+      sync();
+      if (memory.length) scroll();
+    }
   }
   signal.addEventListener(
     'abort',
@@ -275,6 +294,9 @@ export function open(panel: HTMLDialogElement, launcher: HTMLButtonElement, life
     },
     { once: true },
   );
+  window.addEventListener('pagehide', (e) => {
+    if (!e.persisted) session.abort();
+  }, { signal });
   starters.replaceChildren();
   const suggestions = [
     ...questions.slice(0, 4),
@@ -304,13 +326,20 @@ export function open(panel: HTMLDialogElement, launcher: HTMLButtonElement, life
     },
     { signal },
   );
-  panel.addEventListener(
-    'click',
-    (e) => {
-      if ((e.target as Element).closest('a')) close();
-    },
-    { signal },
-  );
+  // Native non-modal dialogs do not automatically handle Escape in every browser.
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.defaultPrevented) {
+      e.preventDefault();
+      close();
+    }
+  }, { signal });
+  const expand = get<HTMLButtonElement>('[data-expand]');
+  expand.addEventListener('click', () => {
+    const expanded = panel.toggleAttribute('data-expanded');
+    expand.setAttribute('aria-pressed', String(expanded));
+    expand.setAttribute('aria-label', expanded ? 'Restore chat size' : 'Expand chat');
+    expand.title = expanded ? 'Restore chat size' : 'Expand chat';
+  }, { signal });
   input.addEventListener(
     'input',
     () => {
@@ -354,10 +383,6 @@ export function open(panel: HTMLDialogElement, launcher: HTMLButtonElement, life
   );
   window.visualViewport?.addEventListener('resize', viewport, { signal });
   window.visualViewport?.addEventListener('scroll', viewport, { signal });
-  viewport();
-  launcher.setAttribute('aria-expanded', 'true');
-  panel.showModal();
-  (desktop ? input : get('#ask-title')).focus({ preventScroll: true });
-  resize();
-  void status();
+  resumePanels.set(panel, restore);
+  restore();
 }
