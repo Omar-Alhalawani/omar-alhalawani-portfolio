@@ -22,13 +22,13 @@ const contours = (pattern: Point[]) => Array.from({length:72},(_,k)=>{
     d+='L'+fmt(p)+'Q'+fmt(b)+' '+fmt(q);
   }
   d+='L'+fmt(points[points.length-1]);
-  return {d,width:k%6?.85:1.4,opacity:.45+.55*Math.sqrt(Math.sin(Math.PI*u))};
+  return {d,width:k % 6 ? .85 : 1.4,opacity:.45+.55*Math.sqrt(Math.sin(Math.PI*u))};
 });
 ---
 <figure class="signal-study" data-study>
   <div class="study-stage">
     <svg viewBox="0 0 940 650" role="img" aria-labelledby="study-title study-desc" preserveAspectRatio="xMidYMid meet">
-      <title id="study-title">Clockwork, a generative sculpture</title>
+      <title id="study-title">A generative sculpture of digital pulses</title>
       <desc id="study-desc">Seventy-two parallel copper and ivory contours bend around the rising and falling edges of stylized digital pulses.</desc>
       <defs>
         <linearGradient id="clockwork-ink" x1="0" y1=".1" x2="1" y2=".85">
