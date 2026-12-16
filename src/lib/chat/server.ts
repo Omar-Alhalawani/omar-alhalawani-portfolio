@@ -1,6 +1,6 @@
 import { isIP } from 'node:net';
 import { acceptedOrigin, limiter, readBody, validate, verify } from './validation.ts';
-import { instructions, localReply } from './knowledge.ts';
+import { instructions, localReply, recommendedLinks } from './knowledge.ts';
 import { streamAnswer } from './stream.ts';
 import type { Generate } from './provider.ts';
 import type { Code } from './protocol.ts';
@@ -50,7 +50,10 @@ export async function chat(
     return streamAnswer(request, async function* () {
       yield reply;
     });
-  return streamAnswer(request, (signal) =>
-    generate({ key, model, turns, signal, system: instructions(turns) }),
+  return streamAnswer(
+    request,
+    (signal) => generate({ key, model, turns, signal, system: instructions(turns) }),
+    undefined,
+    recommendedLinks(turns),
   );
 }
