@@ -1,0 +1,87 @@
+---
+/* Original procedural artwork. These are stylized contours, not captured signals. */
+type Point = [number, number];
+const patterns: Point[][] = [
+  [[40,360],[166,360],[166,116],[325,116],[325,455],[485,455],[485,178],[635,178],[635,378],[845,378]],
+  [[40,410],[145,410],[145,170],[263,170],[263,338],[400,338],[400,92],[570,92],[570,410],[845,410]],
+];
+const near = (p: Point, q: Point, n: number): Point => {
+  const a = Math.min(n / Math.hypot(q[0]-p[0],q[1]-p[1]),.49);
+  return [p[0]+(q[0]-p[0])*a,p[1]+(q[1]-p[1])*a];
+};
+const fmt = (p: Point) => p.map(v=>v.toFixed(2)).join(' ');
+const contours = (pattern: Point[]) => Array.from({length:72},(_,k)=>{
+  const u=k/71;
+  const points: Point[]=pattern.map(([x,y],i)=>[
+    x+u*65+Math.sin(i*1.02+u*1.2)*42*u,
+    y+u*115+Math.sin(i*.95+u*2.2)*65*u,
+  ]);
+  let d='M'+fmt(points[0]);
+  for(let i=1;i<points.length-1;i++){
+    const b=points[i],p=near(b,points[i-1],15+25*u),q=near(b,points[i+1],15+25*u);
+    d+='L'+fmt(p)+'Q'+fmt(b)+' '+fmt(q);
+  }
+  d+='L'+fmt(points[points.length-1]);
+  return {d,width:k%6?.85:1.4,opacity:.45+.55*Math.sqrt(Math.sin(Math.PI*u))};
+});
+---
+<figure class="signal-study" data-study>
+  <div class="study-stage">
+    <svg viewBox="0 0 940 650" role="img" aria-labelledby="study-title study-desc" preserveAspectRatio="xMidYMid meet">
+      <title id="study-title">Clockwork, a generative sculpture</title>
+      <desc id="study-desc">Seventy-two parallel copper and ivory contours bend around the rising and falling edges of stylized digital pulses.</desc>
+      <defs>
+        <linearGradient id="clockwork-ink" x1="0" y1=".1" x2="1" y2=".85">
+          <stop stop-color="#b83e29"/><stop offset=".32" stop-color="#f18a63"/>
+          <stop offset=".52" stop-color="#ffe0b1"/><stop offset=".74" stop-color="#b93c2c"/>
+          <stop offset="1" stop-color="#f8c5a0"/>
+        </linearGradient>
+        <radialGradient id="clockwork-back">
+          <stop stop-color="#1f2336"/><stop offset="1" stop-color="#111324"/>
+        </radialGradient>
+      </defs>
+      <rect width="940" height="650" fill="url(#clockwork-back)"/>
+      {patterns.map((pattern,i)=><g data-pattern={i} data-hidden={i!==0?true:undefined}>
+        {contours(pattern).map(line=><path d={line.d} fill="none" stroke="url(#clockwork-ink)" stroke-width={line.width} opacity={line.opacity}/>)}
+      </g>)}
+    </svg>
+    <div class="study-name"><span data-study-name>Clockwork</span><span>A study in digital form.</span></div>
+    <span class="study-index" data-study-index aria-hidden="true">01</span>
+  </div>
+  <figcaption>
+    <span>Procedural artwork · illustrative, not measured data</span>
+    <button type="button" data-study-toggle hidden aria-label="Show alternate signal composition">Alternate composition <span aria-hidden="true">↗</span></button>
+  </figcaption>
+</figure>
+<script>
+  import { onPage } from '../lib/page-lifecycle';
+  onPage((signal)=>{
+    const study=document.querySelector<HTMLElement>('[data-study]');
+    if(!study)return;
+    const button=study.querySelector<HTMLButtonElement>('[data-study-toggle]');
+    if(!button)return;
+    let current=0;
+    button.hidden=false;
+    button.addEventListener('click',()=>{
+      current=1-current;
+      study.querySelectorAll<SVGGElement>('[data-pattern]').forEach((g,i)=>g.toggleAttribute('data-hidden',i!==current));
+      study.querySelector('[data-study-name]')!.textContent=current?'Interval':'Clockwork';
+      study.querySelector('[data-study-index]')!.textContent=current?'02':'01';
+      button.setAttribute('aria-label',current?'Return to Clockwork composition':'Show alternate signal composition');
+    },{signal});
+  });
+</script>
+<style>
+  .signal-study { margin:0; }
+  .study-stage { position:relative; isolation:isolate; min-height:330px; height:clamp(350px,43vw,540px); background:#111324; display:grid; place-items:center; overflow:hidden; }
+  .study-stage svg { display:block; height:100%; width:100%; max-width:100%; position:absolute; inset:0; }
+  [data-pattern][data-hidden] { display:none; }
+  .study-name { position:absolute; top:clamp(16px,2vw,30px); left:clamp(18px,2.3vw,34px); display:grid; gap:4px; color:#f1e7d9; font-size:14px; }
+  .study-name span+span { color:#b9b6c2; font-size:12px; }
+  .study-index { position:absolute; right:clamp(18px,2.3vw,34px); top:clamp(16px,2vw,30px); color:#f1e7d9; font:italic 28px Georgia,serif; }
+  figcaption { display:flex; justify-content:space-between; gap:16px; align-items:center; border-bottom:1px solid var(--line); padding-block:8px; color:var(--muted); font-size:13px; }
+  figcaption button { min-height:44px; background:none; border:0; padding:0; color:var(--amber); font:inherit; text-align:left; }
+  figcaption button[hidden] { display:none; }
+  figcaption button:hover { text-decoration:underline; text-underline-offset:4px; }
+  @media(max-width:760px){ .study-stage { height:clamp(240px,70vw,420px); min-height:0; } .study-name{font-size:12px;}.study-name span+span{font-size:11px;}.study-index{font-size:23px;} figcaption{flex-wrap:wrap;gap:0 14px;} }
+</style>
