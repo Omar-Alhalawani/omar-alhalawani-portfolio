@@ -27,22 +27,25 @@
       'main :is(a:not(.resume-preview),button,input,textarea,select,summary),footer a',
     );
     let observer: IntersectionObserver;
+    let inset = 16;
     const nearby = new Set<Element>();
     function position() {
       if (panel.open || signal.aborted) return;
-      let bottom = innerHeight - 16;
+      let bottom = innerHeight - inset;
       const occupied = Array.from(nearby, (e) => e.getBoundingClientRect()).sort(
         (a, b) => b.bottom - a.bottom,
       );
       for (const r of occupied) if (r.top < bottom + 6 && r.bottom > bottom - 52) bottom = r.top - 8;
-      launcher.style.setProperty(
-        '--lift',
-        Math.max(16, Math.min(innerHeight - 140, innerHeight - bottom)) + 'px',
-      );
+      // On a small screen a stack of form fields can fill the entire corner.
+      const lift = innerHeight - inset - bottom;
+      launcher.toggleAttribute('data-crowded', lift > 160 || bottom < 130);
+      launcher.style.setProperty('--lift', lift + 'px');
     }
     function watch() {
       observer?.disconnect();
+      launcher.style.removeProperty('--lift');
       const rect = launcher.getBoundingClientRect();
+      inset = innerHeight - rect.bottom;
       nearby.clear();
       observer = new IntersectionObserver(
         (entries) => {
@@ -88,7 +91,7 @@
     position: fixed;
     z-index: 32;
     right: max(16px, env(safe-area-inset-right));
-    bottom: calc(var(--lift, 16px) + env(safe-area-inset-bottom));
+    bottom: calc(16px + var(--lift, 0px) + env(safe-area-inset-bottom));
     display: flex;
     align-items: center;
     gap: 10px;
@@ -109,7 +112,8 @@
     border-color: var(--amber);
     background: #262119;
   }
-  body.mobile-menu-open #ask-omar,
+  :global(body.mobile-menu-open) #ask-omar,
+  #ask-omar[data-crowded],
   #ask-omar[aria-expanded='true'] {
     visibility: hidden;
   }

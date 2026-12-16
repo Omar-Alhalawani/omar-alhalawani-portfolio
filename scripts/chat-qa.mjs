@@ -101,7 +101,7 @@ try {
   for (const [width, height] of process.env.QA_BEHAVIOR_ONLY ? [] : sizes) {
     const touch = width <= 844;
     const { page, counts } = await setup(width, height, touch);
-    for (const path of [390, 1440].includes(width) ? routes : ['/']) {
+    for (const path of [390, 1440].includes(width) ? routes : width === 320 ? ['/', '/contact'] : ['/']) {
       await page.goto(server.url + path);
       const previous = counts.get;
       await page.waitForSelector('#ask-omar');
@@ -138,6 +138,27 @@ try {
         }
       }
       await close(page);
+      if (path === '/contact') {
+        const clear = await page.evaluate(async () => {
+          const launcher = document.querySelector('#ask-omar');
+          const fields = document.querySelectorAll('main input,main textarea,main button');
+          for (let top = 0; top < document.body.scrollHeight - innerHeight; top += 44) {
+            window.scrollTo({ top, behavior: 'instant' });
+            await new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+            );
+            if (getComputedStyle(launcher).visibility === 'hidden') continue;
+            const a = launcher.getBoundingClientRect();
+            for (const field of fields) {
+              const b = field.getBoundingClientRect();
+              if (b.width > 2 && b.right > a.left && b.left < a.right && b.top < a.bottom && b.bottom > a.top)
+                return false;
+            }
+          }
+          return true;
+        });
+        assert.ok(clear, 'Contact controls stay clear of the launcher');
+      }
       await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
       await page.waitForTimeout(80);
       assert.ok(
