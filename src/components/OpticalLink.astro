@@ -1,0 +1,223 @@
+---
+import { transmit } from '../lib/optical';
+const sample = transmit('SOS');
+---
+
+<div class="demo" data-link>
+  <header>
+    <p class="eyebrow">Optical link / Python to QNX</p>
+    <h2>Send a message in light</h2>
+    <p>Type up to eight letters, digits or spaces. Watch the receiver turn pulse lengths back into text.</p>
+  </header>
+  <div class="bench">
+    <div class="instrument">
+      <img
+        src="/studio/link-bench.webp"
+        loading="lazy"
+        decoding="async"
+        width="1584"
+        height="720"
+        alt="Monitor facing a camera connected by ribbon cable to a Raspberry Pi 5"
+      />
+      <svg viewBox="0 0 1000 454.55" aria-hidden="true">
+        <defs>
+          <linearGradient id="cone">
+            <stop stop-color="#ffc268" stop-opacity=".33" />
+            <stop offset="1" stop-color="#ffba51" stop-opacity=".08" />
+          </linearGradient>
+          <radialGradient id="spot">
+            <stop stop-color="#ffdda3" stop-opacity=".85" />
+            <stop offset=".35" stop-color="#ffa637" stop-opacity=".3" />
+            <stop offset="1" stop-color="#ff9a33" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M255.8 179.4 733.1 321.1"
+          stroke="#ffc477"
+          stroke-width="1.7"
+          stroke-dasharray="6 7"
+          opacity=".48"
+        />
+        <g class="beam">
+          <path d="M257 159L735 311L731 332L252 200Z" fill="url(#cone)" />
+          <path d="M255.8 179.4 733.1 321.1" stroke="#ffcd88" stroke-width="2" />
+          <circle cx="255.8" cy="179.4" r="86" fill="url(#spot)" />
+          <circle cx="733.1" cy="321.1" r="48" fill="url(#spot)" />
+        </g>
+        <ellipse
+          cx="255.8"
+          cy="179.4"
+          rx="18"
+          ry="20"
+          transform="rotate(-11 255.8 179.4)"
+          fill="#fcbd63"
+          class="source"
+        />
+        <circle cx="733.1" cy="321.1" r="6" fill="#ffc970" class="reflection" />
+      </svg>
+      <div class="endpoints" aria-hidden="true">
+        <span>TX / Screen</span>
+        <span>RX / Pi 5 camera</span>
+      </div>
+    </div>
+    <div class="rail">
+      <form>
+        <label for="optical-message">Message</label>
+        <input
+          id="optical-message"
+          name="message"
+          value="SOS"
+          maxlength="8"
+          required
+          pattern="[A-Za-z0-9 ]+"
+          autocomplete="off"
+          spellcheck="false"
+          disabled
+        />
+        <button class="button button--primary" type="submit" disabled>
+          Transmit
+        </button>
+      </form>
+      <div class="receiver">
+        Decoded text<strong data-decoded>—</strong>
+      </div>
+    </div>
+  </div>
+  <div data-tape aria-hidden="true">
+    {sample.map((p) => (
+      <i data-lit={p.on} style={{ flex: p.units }}></i>
+    ))}
+  </div>
+  <p class="demo-message" role="status">
+    Ready · ... --- ...
+  </p>
+  <p class="demo-note">
+    The transmitter uses one unit for a dot and two for a dash. Gaps last one, three or seven units. Playback
+    is slowed. This illustration decodes ideal pulses and skips camera processing and the optional local
+    summary.
+  </p>
+</div>
+<style>
+  .instrument svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .source,
+  .reflection,
+  .beam {
+    opacity: 0;
+    transition: opacity 0.125s linear;
+  }
+  .source {
+    opacity: 0.45;
+  }
+  [data-pulse='on'] :is(.beam, .reflection, .source) {
+    opacity: 1;
+  }
+  .endpoints {
+    position: absolute;
+    inset: 0 4%;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font: 400 clamp(0.72rem, 1.5vw, 0.9rem) var(--mono);
+    color: var(--amber);
+  }
+  .endpoints span:first-child {
+    align-self: end;
+  }
+  .endpoints span:last-child {
+    align-self: start;
+    color: var(--read);
+  }
+  .rail label,
+  .receiver {
+    color: var(--soft);
+  }
+  .rail input {
+    display: block;
+    background: #0a0d11;
+    border: 1px solid #65707c;
+    color: var(--text);
+    font: 500 1.25rem var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: 5px;
+    padding: 10px 14px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 7px;
+  }
+  .rail button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    margin-top: 12px;
+    font-family: var(--body);
+  }
+  .receiver {
+    border-top: 1px solid var(--line);
+    padding-top: 17px;
+    margin-top: 18px;
+  }
+  .receiver strong {
+    display: block;
+    margin-top: 3px;
+    font: 500 1.5rem var(--mono);
+    color: var(--read);
+    letter-spacing: 0.08em;
+  }
+  [data-tape] {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    margin-block: 25px;
+    height: 34px;
+  }
+  [data-tape] :global(i[data-lit='true']) {
+    background: #aebbc41a;
+    border: 1px solid #94a2b3;
+    border-bottom: 0;
+  }
+  [data-tape] :global(i[data-progress='done'][data-lit='true']) {
+    background: #ffb04b26;
+    border-color: var(--amber);
+  }
+  [data-tape] :global(i[data-progress='now']) {
+    background: #ffbd5880;
+    border-color: #ffdb99;
+  }
+  .demo-message {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 920px) {
+    form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 10px;
+      align-items: end;
+    }
+    label {
+      grid-column: 1/-1;
+    }
+    .rail input,
+    .rail button {
+      margin: 0;
+      min-height: 50px;
+    }
+    .rail button {
+      padding-inline: 12px;
+    }
+    .receiver {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+    .receiver strong {
+      font-size: 1.12rem;
+    }
+  }
+</style>

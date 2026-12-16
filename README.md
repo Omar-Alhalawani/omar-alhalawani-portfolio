@@ -6,10 +6,20 @@ This static Astro site presents ASIC verification, RTL, FPGA, embedded systems, 
 
 ## How the visuals work
 
-- The homepage combines three aligned Blender renders. The exploded view separates the die, substrate, and PCB with CSS. Labels and a keyboard-accessible switch sit above the images. The initial composition works with JavaScript disabled.
-- The verification graphic connects an RTL block and a reference model to the scoreboard. Selecting a stage explains the next check.
+- The homepage combines three aligned Blender renders. The exploded view separates the die, substrate, and PCB with CSS. The artwork itself is a keyboard-accessible toggle. The initial composition works with JavaScript disabled.
+- The verification graphic connects an RTL block and a reference model to the scoreboard. Select Results to flip bit 0 in an illustrative comparison.
 - Six project illustrations link directly to case studies. Each pairs a purpose-built signal or hardware diagram with a description. The FIFO and FPGA examples hydrate on visibility. The FIFO case study keeps the public testbench, waveform plots, and raw evidence separate from the interactive model.
-- The contact globe starts as static SVG. Dragging or using the slider projects the geographic data again. Three.js supplies vector math on this route. The site has no WebGL render loop.
+- The contact globe starts as static SVG. Dragging or using the arrow keys projects the geographic data again. Three.js supplies vector math on this route. The site has no WebGL render loop.
+
+### Project instruments
+
+Run `node scripts/instrument-qa.mjs` after building. It exercises the six case studies in touch Chromium with WebGL disabled, resizes each to ten viewport shapes, checks transfer and signal behavior, and leaves an active optical transmission through Astro navigation. The public source links on the case studies identify the corresponding projects.
+
+- FIFO uses the existing rising-edge model at depth 8. The new regression replays the checked-in VCD at its original depth 4 against the same logic. The eight-edge history belongs to the browser session. Keep it separate from recorded results.
+- FPGA uses the ZedBoard control mapping in `RTL_File`. Only the operands and operation are latched. The handset board rearranges the etched layout to preserve switch hit areas. The model is an illustrative close-up.
+- LumaLink uses the pulse alphabet for letters and digits in `transmitter.py`. Its ideal receiver reads pulse durations and gaps. Playback uses 220 ms per unit, with immediate decoding under reduced motion. The QNX image processing and AI stages are outside the simulation.
+- BioCARE uses synthetic data with the rectified mean, RMS and hysteresis in `src/python/emg_motor_control.py`. The mini-lysimeter shows normalized examples and a transient CSV row. Neither instrument stores or sends data.
+- CubeX is a cutaway of the proposed X carriage. Position is relative to illustrative travel. No print, calibration or measured travel is implied.
 
 ## Content and resume
 
@@ -76,6 +86,7 @@ The renders are checked in. Normal development and deployment require only Node 
 ```sh
 blender -b -t 3 --factory-startup -P scripts/render-package.py
 blender -b -t 3 --factory-startup -P scripts/render-instruments.py
+blender -b -t 3 --factory-startup -P scripts/render-benches.py
 blender -b -t 3 --factory-startup -P scripts/render-signals.py -- fifo daq emg
 node scripts/studio-thumbnails.mjs
 npm run build

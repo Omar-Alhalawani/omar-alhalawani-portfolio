@@ -7,7 +7,7 @@ const steps = [
     'Drive the inputs, predict the result with a reference model and check the observed outputs.',
   ],
   ['Regression', 'Run multiple stimulus sequences and inspect the waveforms for any mismatches.'],
-  ['Results', 'Review the checks and coverage to identify gaps and refine the next test plan.'],
+  ['Results', 'Compare the observed word with the expected word.'],
 ];
 ---
 
@@ -80,6 +80,24 @@ const steps = [
         Scoreboard
       </text>
     </g>
+    <g class="compare" aria-hidden="true">
+      <text x="410" y="164" data-verdict>
+        PASS
+      </text>
+      <text x="410" y="212" data-observed>
+        Got A1
+      </text>
+      <text x="410" y="192">
+        Expected A1
+      </text>
+    </g>
+    <path
+      class="predict"
+      d="M123 98H141V185L156 200H177M303 200H322L339 183V126H357"
+      fill="none"
+      stroke="#ffbb55"
+      stroke-width="2.5"
+    />
     <path
       data-part="3"
       class="pass"
@@ -99,18 +117,45 @@ const steps = [
   <div aria-live="polite" class="notes">
     {steps.map(([label, note], i) => (
       <p hidden={i !== 0}>
-        <strong>{label}</strong> · {note}
+        {i === 4 ? (
+          <>
+            <strong>Example</strong> · <span data-check>Expected 0xA1. Observed 0xA1. Pass.</span>
+          </>
+        ) : (
+          <>
+            <strong>{label}</strong> · {note}
+          </>
+        )}
       </p>
     ))}
   </div>
+  <label hidden>
+    <input type="checkbox" /> Inject a one-bit error
+  </label>
 </figure>
 <script>
   import { onPage } from '../lib/page-lifecycle';
   onPage((signal) => {
-    const figure = document.querySelector('.verification');
+    const figure = document.querySelector<HTMLElement>('.verification');
     if (!figure) return;
     const buttons = figure.querySelectorAll('button');
+    const fault = figure.querySelector('input')!;
+    const compare = () => {
+      const expected = 0xa1;
+      const actual = expected ^ Number(fault.checked);
+      const hex = actual.toString(16).toUpperCase();
+      const pass = expected === actual;
+      figure.toggleAttribute('data-failed', !pass);
+      figure.querySelector('[data-observed]')!.textContent = 'Got ' + hex;
+      figure.querySelector('[data-verdict]')!.textContent = pass ? 'PASS' : 'FAIL';
+      figure.querySelector('[data-check]')!.textContent =
+        'Expected 0xA1. Observed 0x' + hex + '. ' + (pass ? 'Pass.' : 'Fail. Bit 0 differs.');
+    };
+    fault.addEventListener('change', compare, { signal });
+    compare();
     const select = (i: number) => {
+      figure.dataset.step = String(i);
+      figure.querySelector('label')!.hidden = i !== 4;
       buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(n === i)));
       figure.querySelectorAll<HTMLElement>('.notes p').forEach((note, n) => (note.hidden = n !== i));
       figure
@@ -185,6 +230,48 @@ const steps = [
   strong {
     font-weight: 500;
     color: var(--text);
+  }
+  .compare,
+  .predict {
+    opacity: 0;
+  }
+  [data-step='4'] .compare {
+    opacity: 1;
+  }
+  .compare text {
+    font-size: 15px;
+  }
+  .compare [data-observed] {
+    fill: var(--read);
+  }
+  .compare [data-verdict] {
+    fill: #b0e9cc;
+  }
+  [data-failed] .compare [data-verdict] {
+    fill: #ff9988;
+  }
+  [data-step='4'][data-failed] [data-part='4'] path {
+    stroke: #ff9988;
+    d: path('M367 122H389V99H406V122H427V99H449V99H457');
+  }
+  label:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  label input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--amber);
+  }
+  [data-step='3'] .predict {
+    stroke-dasharray: 12 210;
+    animation: verify 1.4s ease-out 2;
+  }
+  [data-step='4'] .predict {
+    opacity: 1;
   }
   .pass {
     opacity: 0;

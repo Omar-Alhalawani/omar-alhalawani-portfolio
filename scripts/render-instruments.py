@@ -286,9 +286,10 @@ def fpga():
     return 31, 40
 
 
-def lumalink():
+def lumalink(live=False):
     global transform
-    # Angled display with a single SOS burst. Marks and spacing use Morse units.
+    # A dot on the live transmitter, a reference trace on the static hero.
+    tx = set(bpy.data.objects)
     transform = frame((-2.66,.64,0), (0,0,.47))
     prism((0,.04,.08),(2.48,1.43,.16),bead,.061,radius=.16)
     prism((0,.23,1.13),(.68,.26,2.16),satin,.058)
@@ -301,20 +302,25 @@ def lumalink():
         prism(((i-7)*.336,-.146,2.697),(.006,.004,2.35),trace,0)
     for i in range(8):
         prism((0,-.146,1.522+i*.336),(4.716,.004,.006),trace,0)
-    unit = .155
-    x = -13.5*unit
-    pts = [(-2.30,-.166,2.275)]
-    for i in range(9):
-        length = (3 if 3<=i<6 else 1)*unit
-        pts.extend([(x,-.166,2.275),(x,-.166,3.087),
-                    (x+length,-.166,3.087),(x+length,-.166,2.275)])
-        prism((x+.5*length,-.164,1.891),(length,.016,.103),lamp,.007)
-        x += length + (3 if i%3==2 else 1)*unit
-    pts.append((2.30,-.166,2.275))
-    route(pts,.027,lamp)
+    if live:
+        cyl((0,-.158,2.71),.328,.018,bead,front)
+        cyl((0,-.176,2.71),.306,.018,black,front)
+    else:
+        unit = .155
+        x = -13.5*unit
+        pts = [(-2.30,-.166,2.275)]
+        for i in range(9):
+            length = (3 if 3<=i<6 else 1)*unit
+            pts.extend([(x,-.166,2.275),(x,-.166,3.087),
+                        (x+length,-.166,3.087),(x+length,-.166,2.275)])
+            prism((x+.5*length,-.164,1.891),(length,.016,.103),lamp,.007)
+            x += length + (3 if i%3==2 else 1)*unit
+        pts.append((2.30,-.166,2.275))
+        route(pts,.027,lamp)
     for i in range(33):
         prism((-2.345+i*.1465,-.146,3.806),(.012,.007,.12 if i%4==0 else .059),satin,0)
     cyl((2.56,-.139,.99),.031,.01,lamp,front)
+    tx = set(bpy.data.objects) - tx
     # Single board computer with USB, Ethernet, dual micro HDMI, GPIO and CSI.
     transform = frame((2.27,1.22,.15),(0,0,-.41))
     prism((0,0,-.06),(4.48,2.91,.12),ink,.016,radius=.17)
@@ -386,7 +392,48 @@ def lumalink():
                (end.x+.36+u*.64,end.y+.284-u*.763,1.51),
                (end.x+u*.64,end.y-u*.763,end.z)],
               .014,amber if i%3 else copper,True)
+    if live:
+        from bpy_extras.object_utils import world_to_camera_view
+        for obj in scene.objects:
+            obj.location.x += -1.94 if obj in tx else 1.41
+        fit(-5, 21, 2.2)
+        bpy.context.view_layer.update()
+        for point in [frame((-4.60,.64,0), (0,0,.47))@Vector((0,-.187,2.71)),
+                      frame((2.79,-1.74,1.2),(pi/2-.14,0,-.87))@Vector((0,0,1))]:
+            x,y,_ = world_to_camera_view(scene,scene.camera,point)
+            print('Anchor', round(x*100,2),round((1-y)*100,2))
     return -8, 28
+
+
+def cross_rail():
+    for z in (4.11,4.76):
+        cyl((0,-.266,z),.095,6.206,rim,side)
+    prism((0,-.534,4.433),(6.094,.094,.213),resin,.008)
+    for i in range(74):
+        prism((-2.92+i*.08,-.593,4.433),(.035,.027,.207),bead,.002)
+
+
+def carriage():
+    prism((0,-.21,4.337),(1.45,1.179,1.25),resin,.083)
+    for z in (4.11,4.76):
+        cyl((0,-.266,z),.161,1.69,satin,side)
+    prism((0,-.872,4.326),(1.322,.233,1.306),bead,.081)
+    cyl((0,-1.014,4.326),.576,.162,black,front)
+    cyl((0,-1.101,4.326),.454,.042,bead,front)
+    for i in range(8):
+        a=i*pi/4
+        prism((.306*sin(a),-1.145,4.326+.306*cos(a)),(.129,.052,.369),black,.024,(0,a+.398,0))
+    cyl((0,-1.186,4.326),.193,.083,satin,front)
+    for s in (-1,1):
+        for t in (-1,1):
+            bolt((s*.514,-1.004,4.326+t*.505),.073,front)
+    for i in range(7):
+        cyl((0,-.459,3.223+i*.07),.34,.042,satin)
+    cyl((0,-.459,3.21),.144,.61,gold)
+    prism((0,-.459,2.849),(.743,.641,.359),amber,.036)
+    cyl((0,-.459,2.58),.177,.222,gold,n=6)
+    cyl((0,-.459,2.424),.084,.162,gold)
+    cyl((0,-.076,5.026),.158,.249,gold)
 
 
 def cubex():
@@ -461,31 +508,8 @@ def cubex():
         prism((0,s*1.568,1.49),(4.702,.032,.007),amber,0)
         prism((s*2.34,0,1.49),(.032,3.154,.007),amber,0)
     # Gantry and Bowden tool. No print is represented.
-    for z in (4.11,4.76):
-        cyl((0,-.266,z),.095,6.206,rim,side)
-    prism((0,-.534,4.433),(6.094,.094,.213),resin,.008)
-    for i in range(74):
-        prism((-2.92+i*.08,-.593,4.433),(.035,.027,.207),bead,.002)
-    prism((0,-.21,4.337),(1.45,1.179,1.25),resin,.083)
-    for z in (4.11,4.76):
-        cyl((0,-.266,z),.161,1.69,satin,side)
-    prism((0,-.872,4.326),(1.322,.233,1.306),bead,.081)
-    cyl((0,-1.014,4.326),.576,.162,black,front)
-    cyl((0,-1.101,4.326),.454,.042,bead,front)
-    for i in range(8):
-        a=i*pi/4
-        prism((.306*sin(a),-1.145,4.326+.306*cos(a)),(.129,.052,.369),black,.024,(0,a+.398,0))
-    cyl((0,-1.186,4.326),.193,.083,satin,front)
-    for s in (-1,1):
-        for t in (-1,1):
-            bolt((s*.514,-1.004,4.326+t*.505),.073,front)
-    for i in range(7):
-        cyl((0,-.459,3.223+i*.07),.34,.042,satin)
-    cyl((0,-.459,3.21),.144,.61,gold)
-    prism((0,-.459,2.849),(.743,.641,.359),amber,.036)
-    cyl((0,-.459,2.58),.177,.222,gold,n=6)
-    cyl((0,-.459,2.424),.084,.162,gold)
-    cyl((0,-.076,5.026),.158,.249,gold)
+    cross_rail()
+    carriage()
     route([(0,-.076,5.12),(-.24,-.12,5.877),(-1.113,.41,6.145),
            (-2.544,1.37,5.844),(-3.01,1.96,4.746)],.086,amber,True)
     route([(.447,0,4.836),(.537,.187,5.339),(1.628,1.23,5.557),
@@ -532,7 +556,7 @@ def lighting():
         obj.rotation_euler = (-Vector(loc)).to_track_quat('-Z','Y').to_euler()
 
 
-def fit(azimuth, elevation):
+def fit(azimuth, elevation, aspect=1.25):
     view = bpy.data.cameras.new('Product')
     camera = bpy.data.objects.new('Product', view)
     scene.collection.objects.link(camera)
@@ -553,7 +577,7 @@ def fit(azimuth, elevation):
             x,y,z = world @ Vector(vert)
             points.append((x/-z,y/-z))
     (xl,xh),(yl,yh) = [(min(vals),max(vals)) for vals in zip(*points)]
-    span = max(xh-xl,(yh-yl)*1.25)/.922
+    span = max(xh-xl,(yh-yl)*aspect)/.922
     view.lens = view.sensor_width/span
     view.shift_x = .5*(xh+xl)/span
     view.shift_y = .5*(yh+yl)/span
@@ -569,7 +593,8 @@ def render(builder):
     bpy.ops.render.render(write_still=True)
 
 
-selected = set(args) - {'--draft'}
-for model in [fpga, lumalink, cubex]:
-    if not selected or model.__name__ in selected:
-        render(model)
+if __name__ == '__main__':
+    selected = set(args) - {'--draft'}
+    for model in [fpga, lumalink, cubex]:
+        if not selected or model.__name__ in selected:
+            render(model)

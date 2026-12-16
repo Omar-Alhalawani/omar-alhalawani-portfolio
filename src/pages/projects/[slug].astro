@@ -3,6 +3,10 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
 import Button from '../../components/Button.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import OpticalLink from '../../components/OpticalLink.astro';
+import Gantry from '../../components/Gantry.astro';
+import Measurement from '../../components/Measurement.astro';
+import '../../styles/demos.css';
 import FifoSignals from '../../components/FifoSignals.astro';
 import FifoDemo from '../../components/FifoDemo';
 import FpgaDemo from '../../components/FpgaDemo';
@@ -58,7 +62,7 @@ const sceneLabel: Record<string, string> = {
               {project.id === 'emg' ? 'View repository' : 'View source'}
             </Button>
           )}
-          <Button href="#architecture">View Architecture</Button>
+          <Button href="#interactive-model">Try the model</Button>
         </div>
       </div>
       <figure class="case-art">
@@ -76,6 +80,7 @@ const sceneLabel: Record<string, string> = {
     </section>
     <div class="case-content">
       <nav class="case-toc" aria-label="On this page">
+        <a href="#interactive-model">Interactive model</a>
         <a href="#architecture">Architecture</a>
         {project.sections.map((section, index) => (
           <a href={`#section-${index + 1}`}>{section.title}</a>
@@ -86,11 +91,20 @@ const sceneLabel: Record<string, string> = {
             <a href="#signal-inspection">Signal probe</a>
           </>
         )}
-        {['fifo', 'fpga-arithmetic'].includes(project.id) && (
-          <a href="#interactive-model">Interactive model</a>
-        )}
       </nav>
       <article class="case-prose">
+        <section id="interactive-model">
+          {project.id === 'fifo' && <FifoDemo client:visible />}
+          {project.id === 'fpga-arithmetic' && <FpgaDemo client:visible />}
+          {project.id === 'lumalink' && <OpticalLink />}
+          {project.id === 'cubex' && <Gantry />}
+          {['emg', 'mini-lysimeter'].includes(project.id) && <Measurement emg={project.id === 'emg'} />}
+          <noscript>
+            <p>
+              Enable JavaScript to operate this model. The architecture and project notes are available below.
+            </p>
+          </noscript>
+        </section>
         <section id="architecture">
           <h2>Architecture</h2>
           <ArchitectureDiagram project={project} />
@@ -158,28 +172,6 @@ const sceneLabel: Record<string, string> = {
           </section>
         )}
         {project.id === 'fifo' && <FifoSignals />}
-        {project.id === 'fifo' && (
-          <section id="interactive-model">
-            <FifoDemo client:visible />
-            <noscript>
-              <p>
-                The interactive model requires JavaScript. The handshake rules and verification approach are
-                documented above.
-              </p>
-            </noscript>
-          </section>
-        )}
-        {project.id === 'fpga-arithmetic' && (
-          <section id="interactive-model">
-            <FpgaDemo client:visible />
-            <noscript>
-              <p>
-                The interactive model requires JavaScript. The register and arithmetic behavior is documented
-                above.
-              </p>
-            </noscript>
-          </section>
-        )}
         <div class="case-source">
           {project.source ? (
             <>
@@ -217,7 +209,33 @@ const sceneLabel: Record<string, string> = {
 </SiteLayout>
 <script>
   import { onPage } from '../../lib/page-lifecycle';
-  onPage(() => {
+  onPage((signal) => {
+    const link = document.querySelector<HTMLElement>('[data-link]');
+    if (link)
+      void import('../../lib/play-link').then(({ playLink }) => {
+        if (!signal.aborted) playLink(link, signal);
+      });
+    const scope = document.querySelector<HTMLElement>('[data-meter]');
+    if (scope)
+      void import('../../lib/meter').then(({ meter }) => {
+        if (!signal.aborted) meter(scope, signal);
+      });
+    const gantry = document.querySelector<HTMLElement>('[data-gantry]');
+    if (gantry) {
+      const range = gantry.querySelector('input')!;
+      const update = () => {
+        const x = Number(range.value);
+        const fraction = (x - 50) * 0.445;
+        gantry.style.setProperty('--offset', fraction + '%');
+        gantry.style.setProperty('--focus-shift', fraction / 0.22 + '%');
+        gantry.style.setProperty('--position', x + '%');
+        gantry.querySelector('[data-position]')!.textContent = x + '%';
+        range.setAttribute('aria-valuetext', x + ' percent');
+      };
+      range.disabled = false;
+      range.addEventListener('input', update, { signal });
+      update();
+    }
     const nav = document.querySelector<HTMLElement>('.case-toc');
     if (nav) {
       const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')];
@@ -454,6 +472,15 @@ const sceneLabel: Record<string, string> = {
     }
     .case-back {
       margin-top: 12px;
+    }
+  }
+  @media (max-height: 560px) {
+    .case-toc {
+      position: relative;
+      top: auto;
+    }
+    .case-prose > section {
+      scroll-margin-top: 4px;
     }
   }
   @media (max-width: 500px) {
