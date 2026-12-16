@@ -1,0 +1,70 @@
+interface Widget {
+  render(node: HTMLElement, options: Record<string, unknown>): string;
+  remove(id: string): void;
+  ready(fn: () => void): void;
+}
+declare global {
+  interface Window {
+    turnstile?: Widget;
+  }
+}
+let script: Promise<Widget> | undefined;
+function load() {
+  if (!script)
+    script = new Promise<Widget>((resolve, reject) => {
+      const tag = document.createElement('script');
+      const fail = () => {
+        tag.remove();
+        script = undefined;
+        reject(Error('verification'));
+      };
+      const timer = setTimeout(fail, 10000);
+      tag.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      tag.async = true;
+      tag.onerror = () => {
+        clearTimeout(timer);
+        fail();
+      };
+      tag.onload = () => {
+        clearTimeout(timer);
+        const api = window.turnstile;
+        if (api) api.ready(() => resolve(api));
+        else fail();
+      };
+      document.head.append(tag);
+    });
+  return script;
+}
+export async function challenge(node: HTMLElement, signal: AbortSignal) {
+  const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+  if (!sitekey) throw Error('offline');
+  const api = await load();
+  signal.throwIfAborted();
+  let id: string | undefined;
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      const fail = (code?: string) => {
+        if (code === '110200') node.dataset.failure = 'hostname';
+        reject(Error('verification'));
+        return true;
+      };
+      signal.addEventListener('abort', () => fail(), { once: true });
+      id = api.render(node, {
+        sitekey,
+        action: 'portfolio_chat',
+        theme: 'dark',
+        size: 'flexible',
+        appearance: 'interaction-only',
+        retry: 'never',
+        callback: resolve,
+        'error-callback': fail,
+        'expired-callback': fail,
+        'timeout-callback': fail,
+        'before-interactive-callback': () => node.scrollIntoView({ block: 'nearest' }),
+      });
+    });
+  } finally {
+    if (id !== undefined) api.remove(id);
+    node.replaceChildren();
+  }
+}

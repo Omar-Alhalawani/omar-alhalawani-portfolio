@@ -7,6 +7,8 @@ export const site = {
   resume: '/resume/Omar_Alhalawani_ASIC_Resume.pdf',
   formAction: 'https://formspree.io/f/xkgekqrw',
   location: 'Ottawa, Canada',
+  degree: 'Bachelor of Engineering in Computer Systems Engineering',
+  program: 'Honours Co-op · 2024–2029 expected',
   university: 'Carleton University',
 };
 

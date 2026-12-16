@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
+  "functions": { "src/pages/api/ask.ts": { "supportsCancellation": true } },
   "headers": [
     {
       "source": "/(.*)",

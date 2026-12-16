@@ -1,0 +1,130 @@
+<button id="ask-omar" aria-expanded="false" aria-controls="omar-chat" aria-haspopup="dialog" hidden>
+  <svg
+    width="23"
+    height="23"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="1.6"
+    aria-hidden="true"
+  >
+    <path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5 3v-3a2 2 0 0 1-2-2Z" />
+    <path d="M6 11h3l1.5-4 3 7 1.5-3h3" />
+  </svg>
+  <span>Ask about Omar</span>
+</button>
+<dialog id="omar-chat" aria-labelledby="ask-title"></dialog>
+<script>
+  import { onPage } from '../lib/page-lifecycle';
+  onPage((signal) => {
+    const launcher = document.querySelector<HTMLButtonElement>('#ask-omar')!;
+    const panel = document.querySelector<HTMLDialogElement>('#omar-chat')!;
+    launcher.hidden = false;
+    // Move clear of controls and footer links as they enter the launcher's corner.
+    const obstacles = document.querySelectorAll(
+      'main :is(a:not(.resume-preview),button,input,textarea,select,summary),footer a',
+    );
+    let observer: IntersectionObserver;
+    const nearby = new Set<Element>();
+    function position() {
+      if (panel.open || signal.aborted) return;
+      let bottom = innerHeight - 16;
+      const occupied = Array.from(nearby, (e) => e.getBoundingClientRect()).sort(
+        (a, b) => b.bottom - a.bottom,
+      );
+      for (const r of occupied) if (r.top < bottom + 6 && r.bottom > bottom - 52) bottom = r.top - 8;
+      launcher.style.setProperty(
+        '--lift',
+        Math.max(16, Math.min(innerHeight - 140, innerHeight - bottom)) + 'px',
+      );
+    }
+    function watch() {
+      observer?.disconnect();
+      const rect = launcher.getBoundingClientRect();
+      nearby.clear();
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) nearby.add(entry.target);
+            else nearby.delete(entry.target);
+          }
+          position();
+        },
+        {
+          rootMargin:
+            '-' + Math.max(0, innerHeight - 480) + 'px 0px 0px -' + Math.max(0, rect.left - 6) + 'px',
+        },
+      );
+      obstacles.forEach((e) => observer.observe(e));
+    }
+    watch();
+    document.addEventListener(
+      'scroll',
+      () => {
+        if (nearby.size) position();
+      },
+      { signal, passive: true },
+    );
+    window.addEventListener('resize', watch, { signal });
+    launcher.addEventListener(
+      'click',
+      async () => {
+        try {
+          const { open } = await import('../lib/chat/panel');
+          if (!signal.aborted) open(panel, launcher, signal);
+        } catch {
+          launcher.querySelector('span')!.textContent = 'Retry chat';
+        }
+      },
+      { signal },
+    );
+    return () => observer.disconnect();
+  });
+</script>
+<style>
+  #ask-omar:not([hidden]) {
+    position: fixed;
+    z-index: 32;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(var(--lift, 16px) + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #896938;
+    border-radius: 24px;
+    background: var(--bg-raised);
+    color: var(--text);
+    height: 46px;
+    padding: 0 18px 0 14px;
+    font: 600 14px var(--heading);
+    box-shadow: 0 5px 22px #0006;
+  }
+  #ask-omar svg {
+    color: var(--amber);
+  }
+  #ask-omar:hover,
+  #ask-omar:focus-visible {
+    border-color: var(--amber);
+    background: #262119;
+  }
+  body.mobile-menu-open #ask-omar,
+  #ask-omar[aria-expanded='true'] {
+    visibility: hidden;
+  }
+  html:has(#omar-chat[open]) {
+    overflow: hidden;
+  }
+  @media (max-width: 560px) {
+    #ask-omar:not([hidden]) {
+      gap: 7px;
+      padding-inline: 12px;
+      font-size: 13px;
+      right: 12px;
+    }
+  }
+  :global(.site-footer) {
+    padding-bottom: max(76px, calc(64px + env(safe-area-inset-bottom)));
+  }
+</style>
