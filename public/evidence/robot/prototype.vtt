@@ -1,0 +1,179 @@
+WEBVTT
+
+00:00:01.650 --> 00:00:04.300
+Omar: Hello everyone. My name is Omar,
+and this is Yousef.
+
+00:00:04.350 --> 00:00:07.200
+And today we're going to be demonstrating
+our computer engineering project.
+
+00:00:07.450 --> 00:00:10.150
+Our teacher is Mr. Martinson,
+
+00:00:10.200 --> 00:00:13.850
+and today we are going to be showing you
+this marvelous piece of tech,
+
+00:00:14.050 --> 00:00:16.400
+which we have been working on
+for the past three weeks.
+
+00:00:16.850 --> 00:00:20.550
+So, what we have here is an RC car,
+
+00:00:20.950 --> 00:00:25.650
+which we can control
+from our phone wirelessly.
+
+00:00:26.250 --> 00:00:29.450
+So they both connect to the same network
+using this chip.
+
+00:00:29.550 --> 00:00:33.100
+This chip is the ESP8266,
+
+00:00:33.450 --> 00:00:37.950
+and right now it's powered using
+two 1.5-volt batteries.
+
+00:00:38.200 --> 00:00:40.900
+And it's connecting wirelessly
+to my phone's hotspot.
+
+00:00:41.200 --> 00:00:44.750
+So if I use this joystick
+and I go forward,
+
+00:00:44.800 --> 00:00:46.800
+[motor whirs]
+it also goes forward.
+
+00:00:47.050 --> 00:00:49.100
+There is also a servo motor at the front,
+
+00:00:49.250 --> 00:00:53.100
+which is powered by
+those 7.2-volt batteries,
+
+00:00:53.150 --> 00:00:54.500
+hex batteries.
+
+00:00:54.950 --> 00:00:57.800
+So I can turn the wheels at the front.
+
+00:00:57.950 --> 00:00:59.500
+[steering servo clicks]
+
+00:00:59.550 --> 00:01:03.150
+So this way, our car can go
+anywhere we want. [motor whirs]
+
+00:01:04.050 --> 00:01:07.550
+We also attached a robot arm on top of it,
+
+00:01:07.900 --> 00:01:11.100
+so that way it can have
+more than one function.
+
+00:01:11.150 --> 00:01:13.700
+Instead of just being a car,
+it can pick up your things,
+
+00:01:13.950 --> 00:01:15.900
+and it can store it in this storage area.
+
+00:01:16.050 --> 00:01:19.150
+And Yousef is going to be
+demonstrating the arm.
+
+00:01:20.800 --> 00:01:23.400
+Yousef: All right, so for this arm,
+
+00:01:23.700 --> 00:01:27.100
+we have four servo motors.
+One at the base,
+
+00:01:27.250 --> 00:01:30.150
+one on the left, one on the right,
+and one for the claw,
+
+00:01:30.250 --> 00:01:33.150
+which will be opening and closing
+to pick up the stuff.
+
+00:01:33.550 --> 00:01:35.850
+So we have this remote
+
+00:01:36.000 --> 00:01:39.200
+with four potentiometers
+connected to our Arduino Uno.
+
+00:01:39.400 --> 00:01:44.000
+And we'll be using the potentiometers
+
+00:01:44.050 --> 00:01:46.450
+to control each servo motor individually.
+
+00:01:46.850 --> 00:01:50.100
+So if we were to turn
+the first servo motor,
+
+00:01:50.200 --> 00:01:51.450
+that will control the claw.
+
+00:01:51.600 --> 00:01:54.650
+The second one will control
+the right servo motor,
+
+00:01:54.700 --> 00:01:56.200
+which will move up and down.
+
+00:01:56.800 --> 00:02:00.200
+The third, left servo motor controls...
+has a function where, like,
+
+00:02:00.400 --> 00:02:02.900
+it moves it forward and backward
+
+00:02:03.000 --> 00:02:05.250
+to be able to add more functionality to it.
+
+00:02:05.500 --> 00:02:07.950
+And then the fourth servo motor
+controls the base.
+
+00:02:08.000 --> 00:02:09.650
+Omar: Why don't we try
+to pick something up?
+
+00:02:09.900 --> 00:02:12.600
+Yousef: So if we were to lay this down,
+
+00:02:12.750 --> 00:02:15.400
+[servos whir softly]
+
+00:02:15.600 --> 00:02:17.150
+and we were to pick this up...
+
+00:02:17.400 --> 00:02:23.100
+[quiet motor sounds and background voices]
+
+00:02:23.250 --> 00:02:26.900
+Omar: So since this is the prototype,
+the arm is...
+
+00:02:28.150 --> 00:02:30.650
+The arm is not fully capable,
+
+00:02:30.700 --> 00:02:33.400
+but however, we did manage to get it
+to pick things up.
+
+00:02:33.850 --> 00:02:37.600
+So this was our demonstration
+of our Grade 12 summative.
+
+00:02:37.700 --> 00:02:39.600
+I hope you guys enjoyed it.
+[chuckles]
